@@ -26,6 +26,8 @@ jobs:
           test -n "$DEVICE_ID"
           trap 'xcrun simctl ui "$DEVICE_ID" content_size large || true' EXIT
           xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -skip-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
+          xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl ui "$DEVICE_ID" content_size accessibility-extra-extra-extra-large
           xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -only-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
   diagnose:
