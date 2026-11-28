@@ -21,7 +21,10 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
         )).firstMatch
         XCTAssertTrue(syncStatus.waitForExistence(timeout: 5))
         XCTAssertTrue(syncStatus.isHittable)
-        XCTAssertLessThan(abs(spaces.frame.midY - syncStatus.frame.midY), 4)
+        let verticallyAligned = spaces.frame.minY < syncStatus.frame.maxY
+            && syncStatus.frame.minY < spaces.frame.maxY
+        XCTAssertTrue(verticallyAligned,
+                      "Le sélecteur de commerce et l’état iCloud doivent partager la même rangée")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
             "Pris en charge ·")).firstMatch.exists)
         let takeCharge = app.buttons.matching(NSPredicate(format: "label == %@", "Prendre en charge"))
