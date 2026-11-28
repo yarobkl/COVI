@@ -392,6 +392,21 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   première carte sous la barre inférieure. Le correctif suivant
   les regroupe dans un menu natif à cette taille.
   [Debug, Release et 165 XCTest sans échec](https://github.com/yarobkl/COVI/actions/runs/46176705054/job/141076937202)
+- Sur `2feb3cd`, le menu indique le filtre sélectionné et son
+  compteur. En XXXL, la [capture](https://github.com/yarobkl/COVI/actions/runs/46178988729/artifacts/15277737154)
+  montre le compteur global, le menu « À préparer (3) », le nom
+  Table 01 et l’auteur de la commande. Le reste de la carte
+  demande de défiler. En taille standard, les trois filtres et
+  les trois cartes restent visibles. La capture Prêts affiche
+  toujours un ticket prêt et trois commandes actives.
+- La planche `A2188A03` présente le statut réseau en haut. Le
+  scénario utilise le statut réel du compte local et affiche
+  « iCloud non activé ». Les durées des états « Pris en charge »
+  et « Prêt », le choix du menu XXXL en interaction et l’essai
+  physique restent à vérifier ou à réaliser.
+  [165 XCTest et compilations Debug et Release](https://github.com/yarobkl/COVI/actions/runs/46178988729/job/141084038817)
+  et [5 XCUITest](https://github.com/yarobkl/COVI/actions/runs/46178988729/job/141084038665)
+  sans échec.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
