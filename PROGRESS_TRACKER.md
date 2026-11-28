@@ -372,6 +372,26 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   prêt restent à rapprocher de la planche. La capture utilise des
   tickets à état unique. Les tickets à états mixtes et les
   interactions VoiceOver et tactiles sur appareil restent à vérifier.
+
+### Nombre de tickets actifs dans Cuisine
+
+- Sur `9fa8b37`, Cuisine affiche le nombre de commandes en attente,
+  en préparation ou prêtes. Une commande qui figure dans deux
+  filtres compte une fois. À très grande taille, le compteur
+  rejoint le contenu défilant pour laisser de la place au texte.
+- Les scénarios ouvrent Cuisine et Prêts via l’en-tête commun,
+  avec un établissement de démonstration et une session locale.
+  Le test ouvre Prêts, sert la ligne et vérifie que la commande
+  reste active tant que ses autres lignes restent à préparer.
+  [Cinq XCUITest sans échec](https://github.com/yarobkl/COVI/actions/runs/46176705054/job/141076937416)
+- Les [captures iPhone de Cuisine et Prêts](https://github.com/yarobkl/COVI/actions/runs/46176705054/artifacts/15276846855)
+  comparées à `A2188A03` montrent le sélecteur d’établissement,
+  le compteur réel de trois commandes et le statut iCloud local.
+  Les trois cartes de la file restent visibles en taille standard.
+  À XXXL, les trois filtres empilés repoussent les détails de la
+  première carte sous la barre inférieure. Le correctif suivant
+  les regroupe dans un menu natif à cette taille.
+  [Debug, Release et 165 XCTest sans échec](https://github.com/yarobkl/COVI/actions/runs/46176705054/job/141076937202)
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement

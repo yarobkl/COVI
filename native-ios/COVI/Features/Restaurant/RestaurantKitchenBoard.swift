@@ -49,16 +49,17 @@ struct RestaurantKitchenBoard: View {
             (option, tickets(for: option, active: active, byOrder: byOrder))
         })
         let visible = byFilter[selectedFilter] ?? []
+        let counts = byFilter.mapValues(\.count)
         let activeTicketCount = Set(((byFilter[.queue] ?? []) + (byFilter[.ready] ?? [])).map(\.id)).count
-        let filterLayout = textSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
         VStack(alignment: .leading, spacing: 14) {
             if textSize.isAccessibilitySize {
                 activeTicketsBadge(activeTicketCount)
-            }
-            filterLayout {
-                ForEach(Filter.allCases, id: \.self) { option in
-                    filter(option, count: byFilter[option]?.count ?? 0)
+                filterMenu(counts)
+            } else {
+                HStack(spacing: 8) {
+                    ForEach(Filter.allCases, id: \.self) { option in
+                        filter(option, count: counts[option] ?? 0)
+                    }
                 }
             }
             if visible.isEmpty {
@@ -116,7 +117,7 @@ struct RestaurantKitchenBoard: View {
     private func filter(_ option: Filter, count: Int) -> some View {
         let selected = option == selectedFilter
         return Button { selectedFilter = option } label: {
-            Text("\(option.rawValue) (\(count))")
+            Text(filterTitle(option, count: count))
                 .font(.subheadline.weight(.semibold))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 5).padding(.vertical, 8)
@@ -126,6 +127,38 @@ struct RestaurantKitchenBoard: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private func filterMenu(_ counts: [Filter: Int]) -> some View {
+        let selection = filterTitle(selectedFilter, count: counts[selectedFilter] ?? 0)
+        return Menu {
+            Picker("État des tickets", selection: $selectedFilter) {
+                ForEach(Filter.allCases, id: \.self) { option in
+                    Text(filterTitle(option, count: counts[option] ?? 0)).tag(option)
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(selection)
+                    .font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 16, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
+            .foregroundStyle(.white)
+            .background(COVITheme.navy, in: RoundedRectangle(cornerRadius: 14))
+        }
+        .accessibilityLabel("État des tickets")
+        .accessibilityValue(selection)
+    }
+
+    private func filterTitle(_ option: Filter, count: Int) -> String {
+        "\(option.rawValue) (\(count))"
     }
 
     private func ticketCard(_ ticket: Ticket) -> some View {
@@ -188,6 +221,7 @@ struct RestaurantKitchenBoard: View {
     private func ticketHeading(_ ticket: Ticket) -> some View {
         HStack(spacing: 9) {
             Image(systemName: "fork.knife")
+                .font(.system(size: 18, weight: .semibold))
                 .frame(width: 35, height: 35)
                 .background(COVITheme.champagne, in: RoundedRectangle(cornerRadius: 9))
                 .accessibilityHidden(true)
