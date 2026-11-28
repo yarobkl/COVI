@@ -420,9 +420,20 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   un contenu modifié sous le même identifiant, justement refusé par le
   journal. Le test a été corrigé sans affaiblir ce contrôle. Sur le
   [second lancement](https://github.com/yarobkl/COVI/actions/runs/46182518419),
-  les étapes Debug, XCTest et les cinq XCUITest ont réussi. La
-  compilation Release et les captures iPhone sont encore en cours ;
-  aucune conformité visuelle n'est déclarée pour ce changement.
+  Debug, Release, 165 XCTest et cinq XCUITest ont réussi sans échec.
+  L'[artefact iPhone](https://github.com/yarobkl/COVI/actions/runs/46182518419/artifacts/15279011928)
+  a été téléchargé et son SHA-256 `2c73bb53e3fed5aafe2724d309d8e3d15c58a8e394a33cd40c7a01dfd25b1275`
+  vérifié. Les captures Cuisine, Prêts et XXXL ont été comparées à la
+  planche `A2188A03` (SHA-256 `a9465b6161adcec6fca0aee277017bb519de70d38f5ebe905e37ab047e0a6d9d`).
+  « Reçu · 12 min », « Pris en charge · 7 min » et « Prêt · 2 min »
+  s'affichent avec les couleurs correspondantes. La capture standard
+  montre les deux premières cartes entièrement, mais la troisième
+  passe sous la barre basse ; la planche montre trois cartes entières.
+  Le scénario affiche trois commandes actives et le vrai statut iCloud
+  local, alors que les chiffres et « En ligne » de la planche sont
+  illustratifs. À XXXL, la première carte et sa durée demandent de
+  défiler. L'écran Cuisine complet n'est donc pas déclaré conforme ;
+  l'essai sur iPhone physique et le filtre XXXL restent à faire.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
