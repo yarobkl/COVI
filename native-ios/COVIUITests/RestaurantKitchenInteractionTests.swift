@@ -13,7 +13,15 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
         let activeTickets = app.staticTexts["kitchen-active-ticket-count"]
         XCTAssertTrue(activeTickets.waitForExistence(timeout: 15))
         XCTAssertEqual(activeTickets.label, "3 tickets actifs")
-        XCTAssertEqual(app.buttons["Mes espaces"].value as? String, "Le Brazza Grill, Restaurant")
+        let spaces = app.buttons["Mes espaces"]
+        XCTAssertEqual(spaces.value as? String, "Le Brazza Grill, Restaurant")
+        let syncStatus = app.buttons.matching(NSPredicate(
+            format: "label == %@ AND value == %@",
+            "État de la synchronisation", "Enregistré sur cet iPhone · iCloud non activé"
+        )).firstMatch
+        XCTAssertTrue(syncStatus.waitForExistence(timeout: 5))
+        XCTAssertTrue(syncStatus.isHittable)
+        XCTAssertLessThan(abs(spaces.frame.midY - syncStatus.frame.midY), 4)
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
             "Pris en charge ·")).firstMatch.exists)
         let takeCharge = app.buttons.matching(NSPredicate(format: "label == %@", "Prendre en charge"))

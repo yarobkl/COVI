@@ -133,6 +133,13 @@ struct ShopSyncStatus: View {
         return "arrow.triangle.2.circlepath.icloud"
     }
 
+    private var compactStatus: String {
+        if status.contains("non activé") { return "Sur cet iPhone" }
+        if status.contains("à jour") { return "À jour" }
+        if status.contains("suspendue") || status.contains("bloquée") { return "Sync bloquée" }
+        return "Synchronisation"
+    }
+
     var body: some View {
         Group {
             if textSize.isAccessibilitySize {
@@ -148,18 +155,22 @@ struct ShopSyncStatus: View {
                 .accessibilityLabel("État de la synchronisation")
                 .accessibilityValue(status)
             } else {
-                HStack(spacing: 7) {
-                    Image(systemName: statusSymbol).accessibilityHidden(true)
-                    Text(status)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                Button {
+                    showingStatus = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: statusSymbol).accessibilityHidden(true)
+                        Text(compactStatus)
+                            .lineLimit(1)
+                    }
+                    .font(.caption2.weight(.medium))
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 36)
+                    .background(COVITheme.champagne.opacity(0.65), in: Capsule())
                 }
-                .font(.caption2.weight(.medium))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(COVITheme.champagne.opacity(0.65), in: Capsule())
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .accessibilityLabel("Synchronisation : " + status)
+                .buttonStyle(.plain)
+                .accessibilityLabel("État de la synchronisation")
+                .accessibilityValue(status)
             }
         }
         .foregroundStyle(COVITheme.navy)

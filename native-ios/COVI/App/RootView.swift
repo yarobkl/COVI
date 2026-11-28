@@ -13,7 +13,6 @@ struct RootView: View {
     @Environment(AppSession.self) private var session
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
-    @Environment(\.dynamicTypeSize) private var textSize
     @State private var selectedID: UUID?
     @State private var spaceSheet: SpaceSheet?
     private func selectShop(_ id: UUID, for account: UUID) {
@@ -43,17 +42,12 @@ struct RootView: View {
                 VStack(spacing: 0) {
                     if let shop = shops.first(where: { $0.id == preferred }) ?? shops.first,
                        let role = role(shop, account) {
-                        let headerLayout = textSize.isAccessibilitySize
-                            ? AnyLayout(HStackLayout(spacing: 0))
-                            : AnyLayout(VStackLayout(spacing: 0))
-                        headerLayout {
+                        HStack(spacing: 0) {
                             COVIShopHeader(shop: shop) { spaceSheet = .spaces }
                             if role == .owner {
                                 ShopSyncStatus(shop: shop)
                                     .id(shop.id)
                                     .padding(.trailing, 16)
-                                    .padding(.leading, textSize.isAccessibilitySize ? 0 : 16)
-                                    .padding(.bottom, textSize.isAccessibilitySize ? 0 : 5)
                             }
                         }
                         DynamicTabView(establishment: shop, accountID: account, role: role,
@@ -168,24 +162,18 @@ private struct COVIShopHeader: View {
         return Button(action: onOpenSpaces) {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 19, weight: .medium))
+                    .font(.system(size: textSize.isAccessibilitySize ? 19 : 16, weight: .medium))
                     .foregroundStyle(.white)
-                    .frame(width: 42, height: 42)
-                    .background(COVITheme.navy, in: RoundedRectangle(cornerRadius: 12))
+                    .frame(width: textSize.isAccessibilitySize ? 42 : 36,
+                           height: textSize.isAccessibilitySize ? 42 : 36)
+                    .background(COVITheme.navy,
+                                in: RoundedRectangle(cornerRadius: textSize.isAccessibilitySize ? 12 : 10))
                 VStack(alignment: .leading, spacing: 2) {
-                    if !textSize.isAccessibilitySize {
-                        Text("COVI").font(.caption.weight(.bold))
-                    }
                     Text(shop.name)
                         .font(.subheadline.weight(.bold))
                         .lineLimit(textSize.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(textSize.isAccessibilitySize ? 0.85 : 1)
                         .fixedSize(horizontal: false, vertical: true)
-                    if !textSize.isAccessibilitySize {
-                        Text(activity)
-                            .font(.caption)
-                            .foregroundStyle(COVITheme.secondaryText)
-                    }
                 }
                 Image(systemName: "chevron.down")
                     .font(.system(size: 13, weight: .semibold))
@@ -193,11 +181,13 @@ private struct COVIShopHeader: View {
             }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-            .padding(.horizontal, 16)
-            .padding(.vertical, 5)
+            .padding(.leading, 16)
+            .padding(.trailing, 8)
+            .padding(.vertical, 4)
             .foregroundStyle(COVITheme.navy)
             .background(COVITheme.cream)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Mes espaces")
