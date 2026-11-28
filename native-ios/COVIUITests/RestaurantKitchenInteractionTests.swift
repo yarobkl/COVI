@@ -25,6 +25,11 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
             && syncStatus.frame.minY < spaces.frame.maxY
         XCTAssertTrue(verticallyAligned,
                       "Le sélecteur de commerce et l’état iCloud doivent partager la même rangée")
+        syncStatus.tap()
+        XCTAssertTrue(app.navigationBars["Synchronisation"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Enregistré sur cet iPhone · iCloud non activé"].exists)
+        app.buttons["Fermer"].tap()
+        XCTAssertTrue(activeTickets.waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
             "Pris en charge ·")).firstMatch.exists)
         let takeCharge = app.buttons.matching(NSPredicate(format: "label == %@", "Prendre en charge"))
@@ -41,6 +46,38 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
 
         app.buttons["Marquer servi"].tap()
         XCTAssertTrue(app.staticTexts["Aucun ticket"].waitForExistence(timeout: 8))
+        XCTAssertEqual(activeTickets.label, "3 tickets actifs")
+    }
+}
+
+@MainActor
+final class RestaurantKitchenAccessibilityInteractionTests: XCTestCase {
+    func testAccessibilityFilterMenuSelectsReadyTickets() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "--covi-diagnostic-scenario", "restaurant-kitchen", "--covi-diagnostic-interactive",
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR",
+        ]
+        app.launch()
+
+        let activeTickets = app.staticTexts["kitchen-active-ticket-count"]
+        XCTAssertTrue(activeTickets.waitForExistence(timeout: 15))
+        XCTAssertEqual(activeTickets.label, "3 tickets actifs")
+
+        let filterMenu = app.buttons["État des tickets"]
+        XCTAssertTrue(filterMenu.isHittable)
+        XCTAssertEqual(filterMenu.value as? String, "À préparer (3)")
+        filterMenu.tap()
+
+        let ready = app.buttons["Prêts (1)"]
+        XCTAssertTrue(ready.waitForExistence(timeout: 5))
+        XCTAssertTrue(ready.isHittable)
+        ready.tap()
+
+        XCTAssertEqual(filterMenu.value as? String, "Prêts (1)")
+        XCTAssertTrue(app.buttons["Marquer servi"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
+            "Prêt ·")).firstMatch.exists)
         XCTAssertEqual(activeTickets.label, "3 tickets actifs")
     }
 }
