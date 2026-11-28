@@ -189,6 +189,7 @@ struct OperationalKitchenLine: Codable, Equatable {
     let awaitingClaim: Bool?
     let usesDrinkStock: Bool?
     let sentAt: Date?
+    let preparationChangedAt: Date?
 
     var localPreparation: String? { awaitingClaim == true ? Prep.received.rawValue : preparation }
     init(_ row: OrderLine) {
@@ -201,6 +202,7 @@ struct OperationalKitchenLine: Codable, Equatable {
         awaitingClaim = received ? true : nil
         usesDrinkStock = row.restaurantUsesDrinkStock == true ? true : nil
         sentAt = row.sentAt
+        preparationChangedAt = row.preparationChangedAt
     }
 }
 
@@ -675,7 +677,11 @@ struct OperationalCloudAdapter {
             line.id = id; line.catalogItemID = x.item; line.quantity = x.quantity
             line.unitPriceMinor = x.price; line.dishName = x.name
             if x.usesDrinkStock == true { line.restaurantUsesDrinkStock = true }
-            line.preparation = x.localPreparation; line.sentAt = x.sentAt; context.insert(line)
+            let samePhase = line.preparation == x.localPreparation
+            line.preparation = x.localPreparation; line.sentAt = x.sentAt
+            line.preparationChangedAt = x.preparationChangedAt ??
+                (samePhase ? line.preparationChangedAt : nil)
+            context.insert(line)
         case .salonSale:
             let x = try decode(row, as: OperationalSalonSale.self)
             guard (0...100).contains(x.percent) else { throw SyncFault.invalidEvent }

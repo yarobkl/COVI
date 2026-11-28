@@ -336,6 +336,7 @@ enum RestaurantBill {
                     related.append(movementID)
                 }
                 line.preparation = next.rawValue
+                line.preparationChangedAt = .now
                 try BusinessOutbox.enqueue(kind: expected == .received ? "restaurant.line.claimed" : "restaurant.line.advanced",
                     establishmentID: shop.id,
                     entityID: line.id, actorID: actor, relatedIDs: related, in: db)

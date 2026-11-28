@@ -477,6 +477,11 @@ final class COVISimulatorDiagnostics {
                 if let minutes = activeAges[line.orderID] {
                     line.sentAt = now.addingTimeInterval(-Double(minutes * 60))
                 }
+                if line.preparation == Prep.cooking.rawValue {
+                    line.preparationChangedAt = now.addingTimeInterval(-7 * 60)
+                } else if line.preparation == Prep.ready.rawValue {
+                    line.preparationChangedAt = now.addingTimeInterval(-2 * 60)
+                }
             }
             try context.save()
         }

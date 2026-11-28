@@ -1185,7 +1185,10 @@ final class CommerceFlowTests: XCTestCase {
         let pending = Array(lines.dropFirst())
         let another = try XCTUnwrap(pending.first)
         XCTAssertThrowsError(try service.advance(first, from: .cooking, table: table, order: order))
+        XCTAssertNil(first.preparationChangedAt)
         try service.advance(first, from: .received, table: table, order: order)
+        let claimedAt = try XCTUnwrap(first.preparationChangedAt)
+        XCTAssertLessThan(abs(claimedAt.timeIntervalSinceNow), 5)
         let events = try db.fetchCount(FetchDescriptor<OutboxEvent>())
 
         XCTAssertThrowsError(try service.advance(lines, from: .received, table: table, order: order))
@@ -1197,6 +1200,7 @@ final class CommerceFlowTests: XCTestCase {
         XCTAssertTrue(lines.allSatisfy { $0.preparation == Prep.cooking.rawValue })
         try service.advance(lines, from: .cooking, table: table, order: order)
         XCTAssertTrue(lines.allSatisfy { $0.preparation == Prep.ready.rawValue })
+        XCTAssertTrue(lines.allSatisfy { ($0.preparationChangedAt ?? .distantPast) >= claimedAt })
         XCTAssertEqual(try db.fetchCount(FetchDescriptor<OutboxEvent>()), events + pending.count + lines.count)
     }
 

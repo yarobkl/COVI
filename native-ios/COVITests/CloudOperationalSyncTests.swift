@@ -478,14 +478,31 @@ final class CloudOperationalSyncTests: XCTestCase {
         try target.save()
         let mirrored = try XCTUnwrap(target.fetch(FetchDescriptor<OrderLine>()).first)
         XCTAssertEqual(mirrored.preparation, Prep.received.rawValue)
+        XCTAssertNil(mirrored.preparationChangedAt)
 
         line.preparation = Prep.cooking.rawValue
+        let claimedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        line.preparationChangedAt = claimedAt
         try source.save()
         XCTAssertNil(OperationalKitchenLine(line).awaitingClaim)
+        var legacyState = try XCTUnwrap(JSONSerialization.jsonObject(
+            with: JSONEncoder().encode(OperationalKitchenLine(line))) as? [String: Any])
+        legacyState.removeValue(forKey: "preparationChangedAt")
+        XCTAssertNil(try JSONDecoder().decode(OperationalKitchenLine.self,
+            from: JSONSerialization.data(withJSONObject: legacyState)).preparationChangedAt)
         try CloudOperationalSync.merge(try export(source, shop: shop), shop: copy,
             cloudUserID: "iCloud-A", context: target)
         try target.save()
         XCTAssertEqual(mirrored.preparation, Prep.cooking.rawValue)
+        XCTAssertEqual(mirrored.preparationChangedAt, claimedAt)
+        let current = try XCTUnwrap(CloudOperationalSync.capture(shop: shop, context: source)
+            .first { $0.kind == .kitchenLine })
+        let legacy = OperationalCloudRow(version: current.version, ownerID: current.ownerID,
+            shopID: current.shopID, kind: .kitchenLine, entityID: current.entityID,
+            state: try JSONSerialization.data(withJSONObject: legacyState))
+        try CloudOperationalSync.merge([(legacy.key, try legacy.bytes())], shop: copy,
+            cloudUserID: "iCloud-A", context: target)
+        XCTAssertEqual(mirrored.preparationChangedAt, claimedAt)
         try CloudOperationalSync.merge(pendingRows, shop: copy, cloudUserID: "iCloud-A", context: target)
         XCTAssertEqual(mirrored.preparation, Prep.cooking.rawValue)
     }

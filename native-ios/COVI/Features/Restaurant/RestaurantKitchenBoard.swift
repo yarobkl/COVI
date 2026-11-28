@@ -179,7 +179,8 @@ struct RestaurantKitchenBoard: View {
                         ticketHeading(ticket)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let headingPhase {
-                            phaseBadge(headingPhase, sentAt: oldest, now: context.date)
+                            phaseBadge(headingPhase, startedAt: phaseStart(headingPhase,
+                                lines: linesByPhase[headingPhase.rawValue] ?? []), now: context.date)
                                 .fixedSize(horizontal: !textSize.isAccessibilitySize, vertical: true)
                         }
                     }
@@ -206,7 +207,7 @@ struct RestaurantKitchenBoard: View {
                                now: Date, urgent: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if showsBadge {
-                phaseBadge(phase, sentAt: lines.compactMap(\.sentAt).min(), now: now)
+                phaseBadge(phase, startedAt: phaseStart(phase, lines: lines), now: now)
             }
             ForEach(lines) { line in
                 Text("\(line.quantity) × \(dishName(line))")
@@ -236,16 +237,23 @@ struct RestaurantKitchenBoard: View {
         }
     }
 
-    @ViewBuilder private func phaseBadge(_ phase: Prep, sentAt: Date?, now: Date) -> some View {
+    private func phaseStart(_ phase: Prep, lines: [OrderLine]) -> Date? {
+        switch phase {
+        case .received: lines.compactMap(\.sentAt).min()
+        case .cooking, .ready: lines.compactMap(\.preparationChangedAt).min()
+        case .served: nil
+        }
+    }
+
+    @ViewBuilder private func phaseBadge(_ phase: Prep, startedAt: Date?, now: Date) -> some View {
+        let age = startedAt.map { " · \(Int(min(max(0, now.timeIntervalSince($0) / 60), 99_999))) min" } ?? ""
         switch phase {
         case .received:
-            let time = sentAt.map { max(0, now.timeIntervalSince($0) / 60) }
-            let age = time.map { " · \(Int(min($0, 99_999))) min" } ?? ""
             badge("Reçu" + age, tint: COVITheme.warningTint, color: COVITheme.warning)
         case .cooking:
-            badge("Pris en charge", tint: COVITheme.blue.opacity(0.12), color: COVITheme.blue)
+            badge("Pris en charge" + age, tint: COVITheme.blue.opacity(0.12), color: COVITheme.blue)
         case .ready:
-            badge("Prêt", tint: COVITheme.successTint, color: COVITheme.success)
+            badge("Prêt" + age, tint: COVITheme.successTint, color: COVITheme.success)
         case .served:
             badge("Servi", tint: COVITheme.champagne, color: COVITheme.navy)
         }

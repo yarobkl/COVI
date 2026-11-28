@@ -14,11 +14,15 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
         XCTAssertTrue(activeTickets.waitForExistence(timeout: 15))
         XCTAssertEqual(activeTickets.label, "3 tickets actifs")
         XCTAssertEqual(app.buttons["Mes espaces"].value as? String, "Le Brazza Grill, Restaurant")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
+            "Pris en charge ·")).firstMatch.exists)
 
         let ready = app.buttons["Prêts (1)"]
         XCTAssertTrue(ready.isHittable)
         ready.tap()
         XCTAssertTrue(app.buttons["Marquer servi"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
+            "Prêt ·")).firstMatch.exists)
         XCTAssertEqual(activeTickets.label, "3 tickets actifs")
 
         app.buttons["Marquer servi"].tap()

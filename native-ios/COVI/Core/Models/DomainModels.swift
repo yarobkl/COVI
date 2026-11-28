@@ -197,6 +197,7 @@ enum BoutiqueFamily: String, CaseIterable, Hashable {
     var preparation: String?
     var restaurantUsesDrinkStock: Bool?
     var sentAt: Date?
+    var preparationChangedAt: Date?
     init(orderID: UUID, catalogItemID: UUID, quantity: Int, unitPriceMinor: Int64) {
         self.id = UUID(); self.orderID = orderID; self.catalogItemID = catalogItemID
         self.quantity = quantity; self.unitPriceMinor = unitPriceMinor
