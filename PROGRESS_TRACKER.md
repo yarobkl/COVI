@@ -434,6 +434,26 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   illustratifs. À XXXL, la première carte et sa durée demandent de
   défiler. L'écran Cuisine complet n'est donc pas déclaré conforme ;
   l'essai sur iPhone physique et le filtre XXXL restent à faire.
+- Sur `85c85a2`, les cartes Cuisine rapprochent l'auteur du nom de table
+  et regroupent les plats d'un même ticket sur une ligne compacte à
+  taille standard. La version d'accessibilité conserve les lignes et
+  l'auteur séparés. Un XCUITest mesure la seconde action « Prendre en
+  charge » et refuse qu'elle passe sous la barre d'onglets.
+- Le [diagnostic GitHub Actions](https://github.com/yarobkl/COVI/actions/runs/46188783368)
+  a réussi les compilations Debug et Release, **165 XCTest et 5
+  XCUITest sans échec**. L'[artefact iPhone](https://github.com/yarobkl/COVI/actions/runs/46188783368/artifacts/15280314611)
+  a été téléchargé et son SHA-256
+  `546ccf67538668407c450b72682ca134b2a3673e8983cfc4df3a07464a8970a4`
+  vérifié. La capture standard montre maintenant les trois cartes,
+  leurs durées et leurs actions entièrement au-dessus de la barre
+  basse, comme la structure de `A2188A03`. La vue Prêts conserve son
+  ticket et son action. À XXXL, le menu et le début du premier ticket
+  restent visibles, avec défilement nécessaire pour les actions.
+- Évaluation Cuisine sur simulateur : fidélité 3/4, cohérence 4/4,
+  lisibilité 4/4, interactions 4/4, accessibilité 3/4, soit **18/20**.
+  La densité des tickets est validée avec des écarts mineurs. L'en-tête
+  global plus haut que la planche, le menu XXXL tactile et l'essai sur
+  iPhone physique empêchent encore de déclarer l'écran entier terminé.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
