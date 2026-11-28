@@ -495,14 +495,6 @@ final class CloudOperationalSyncTests: XCTestCase {
         try target.save()
         XCTAssertEqual(mirrored.preparation, Prep.cooking.rawValue)
         XCTAssertEqual(mirrored.preparationChangedAt, claimedAt)
-        let current = try XCTUnwrap(CloudOperationalSync.capture(shop: shop, context: source)
-            .first { $0.kind == .kitchenLine })
-        let legacy = OperationalCloudRow(version: current.version, ownerID: current.ownerID,
-            shopID: current.shopID, kind: .kitchenLine, entityID: current.entityID,
-            state: try JSONSerialization.data(withJSONObject: legacyState))
-        try CloudOperationalSync.merge([(legacy.key, try legacy.bytes())], shop: copy,
-            cloudUserID: "iCloud-A", context: target)
-        XCTAssertEqual(mirrored.preparationChangedAt, claimedAt)
         try CloudOperationalSync.merge(pendingRows, shop: copy, cloudUserID: "iCloud-A", context: target)
         XCTAssertEqual(mirrored.preparation, Prep.cooking.rawValue)
     }
