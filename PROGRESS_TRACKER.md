@@ -407,6 +407,22 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   [165 XCTest et compilations Debug et Release](https://github.com/yarobkl/COVI/actions/runs/46178988729/job/141084038817)
   et [5 XCUITest](https://github.com/yarobkl/COVI/actions/runs/46178988729/job/141084038665)
   sans échec.
+- La planche `A2188A03` montre « Pris en charge · 7 min » et « Prêt ·
+  2 min ». Le code enregistre maintenant la date du dernier changement
+  d'état de chaque ligne lors de sa transition autorisée et affiche
+  l'âge de cet état dans Cuisine. Le miroir CloudKit transporte cette
+  date de façon facultative : un ancien ticket sans horodatage garde
+  son libellé sans durée inventée. Les scénarios simulés fixent
+  explicitement les âges de 7 et 2 minutes de la planche.
+- La [première vérification](https://github.com/yarobkl/COVI/actions/runs/46181760120)
+  a compilé Debug et réussi les cinq XCUITest, mais un des 165 XCTest a
+  échoué : le nouveau test rejouait un événement CloudKit ancien avec
+  un contenu modifié sous le même identifiant, justement refusé par le
+  journal. Le test a été corrigé sans affaiblir ce contrôle. Sur le
+  [second lancement](https://github.com/yarobkl/COVI/actions/runs/46182518419),
+  les étapes Debug, XCTest et les cinq XCUITest ont réussi. La
+  compilation Release et les captures iPhone sont encore en cours ;
+  aucune conformité visuelle n'est déclarée pour ce changement.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
