@@ -476,6 +476,27 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   icône de 44 points. La densité Cuisine reste notée **18/20** ; la cloche
   illustrée par le concept, le choix tactile du filtre XXXL et l'essai sur
   iPhone physique empêchent toujours de déclarer l'écran entier terminé.
+- Sur `cbc9a9e`, le parcours standard ouvre maintenant le détail de
+  synchronisation, vérifie « Enregistré sur cet iPhone · iCloud non activé »,
+  puis poursuit les actions Cuisine. Un parcours séparé règle le simulateur
+  sur la taille d'accessibilité XXXL, ouvre le menu « État des tickets »,
+  sélectionne réellement « Prêts (1) » et vérifie l'action « Marquer servi ».
+  Le [premier lancement](https://github.com/yarobkl/COVI/actions/runs/46200965615)
+  a validé les cinq XCUITest standards, mais le simulateur avait été arrêté
+  par `xcodebuild` avant le parcours XXXL ; il n'est pas retenu comme preuve
+  d'accessibilité. Le workflow redémarre désormais explicitement le même
+  simulateur avant ce contrôle.
+- Le [diagnostic retenu](https://github.com/yarobkl/COVI/actions/runs/46201644363)
+  a réussi les compilations Debug et Release, **165 XCTest, 5 XCUITest
+  standards et 1 XCUITest XXXL sans échec**. L'[artefact iPhone](https://github.com/yarobkl/COVI/actions/runs/46201644363/artifacts/15286343855)
+  a été téléchargé ; son SHA-256
+  `1c9fd3c9d439e81565cfccef572efa26f63b382d419d7f117af6f2ab905ed481`
+  correspond au digest GitHub. Les captures Cuisine, Prêts et XXXL ont été
+  revues : elles sont identiques aux captures approuvées précédentes. Le
+  filtre XXXL tactile et le détail de synchronisation sont donc prouvés sur
+  simulateur. La note reste **18/20** : la cloche illustrée, VoiceOver et
+  l'essai sur iPhone physique restent nécessaires avant de déclarer l'écran
+  entièrement terminé.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
