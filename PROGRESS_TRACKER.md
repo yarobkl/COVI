@@ -451,9 +451,31 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   restent visibles, avec défilement nécessaire pour les actions.
 - Évaluation Cuisine sur simulateur : fidélité 3/4, cohérence 4/4,
   lisibilité 4/4, interactions 4/4, accessibilité 3/4, soit **18/20**.
-  La densité des tickets est validée avec des écarts mineurs. L'en-tête
-  global plus haut que la planche, le menu XXXL tactile et l'essai sur
-  iPhone physique empêchent encore de déclarer l'écran entier terminé.
+  La densité des tickets est validée avec des écarts mineurs. Le menu
+  XXXL tactile et l'essai sur iPhone physique empêchent encore de
+  déclarer l'écran entier terminé.
+- Sur `0e29e6d`, l'en-tête propriétaire regroupe le sélecteur de commerce
+  et un état de synchronisation compact sur une seule rangée. Le libellé
+  reste issu de l'état réel : le compte local montre « Sur cet iPhone »
+  et non le faux « En ligne » de la planche. Le bouton ouvre toujours le
+  message complet « Enregistré sur cet iPhone · iCloud non activé ».
+- Le premier parcours d'interaction a correctement trouvé et activé le
+  bouton, mais son assertion comparait les centres de deux cadres
+  d'accessibilité de hauteurs différentes. Ce lancement n'est pas retenu
+  comme preuve. Sur `814ea46`, le contrôle vérifie leur chevauchement
+  vertical, la valeur complète, la zone tactile et les actions Cuisine.
+- Le [diagnostic final](https://github.com/yarobkl/COVI/actions/runs/46198087900)
+  a réussi les compilations Debug et Release, **165 XCTest et 5 XCUITest
+  sans échec**. L'[artefact iPhone](https://github.com/yarobkl/COVI/actions/runs/46198087900/artifacts/15285535976)
+  a été téléchargé ; son SHA-256
+  `6f0c2d69008d758ce6e70f709eb6dcbfa51dcc4fdbb618dfc7ce22f06599932c`
+  correspond au digest GitHub. Cuisine, Vendre, le catalogue Boutique et
+  Agenda ont été comparés au concept `38512445…` et à `A2188A03` : à la
+  taille standard, le commerce et le statut réel partagent la rangée
+  supérieure. En XXXL, le nom peut s'étendre et le statut reste un bouton
+  icône de 44 points. La densité Cuisine reste notée **18/20** ; la cloche
+  illustrée par le concept, le choix tactile du filtre XXXL et l'essai sur
+  iPhone physique empêchent toujours de déclarer l'écran entier terminé.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
