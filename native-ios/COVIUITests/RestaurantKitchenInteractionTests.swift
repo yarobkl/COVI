@@ -16,6 +16,9 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
         XCTAssertEqual(app.buttons["Mes espaces"].value as? String, "Le Brazza Grill, Restaurant")
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
             "Pris en charge ·")).firstMatch.exists)
+        let takeCharge = app.buttons.matching(NSPredicate(format: "label == %@", "Prendre en charge"))
+        XCTAssertEqual(takeCharge.count, 2)
+        XCTAssertLessThan(takeCharge.element(boundBy: 1).frame.maxY, app.tabBars.firstMatch.frame.minY)
 
         let ready = app.buttons["Prêts (1)"]
         XCTAssertTrue(ready.isHittable)

@@ -176,7 +176,7 @@ struct RestaurantKitchenBoard: View {
                         ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
                         : AnyLayout(HStackLayout(alignment: .center, spacing: 8))
                     headingLayout {
-                        ticketHeading(ticket)
+                        ticketHeading(ticket, compact: !textSize.isAccessibilitySize)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if let headingPhase {
                             phaseBadge(headingPhase, startedAt: phaseStart(headingPhase,
@@ -209,9 +209,16 @@ struct RestaurantKitchenBoard: View {
             if showsBadge {
                 phaseBadge(phase, startedAt: phaseStart(phase, lines: lines), now: now)
             }
-            ForEach(lines) { line in
-                Text("\(line.quantity) × \(dishName(line))")
+            if textSize.isAccessibilitySize {
+                ForEach(lines) { line in
+                    Text("\(line.quantity) × \(dishName(line))")
+                        .font(.subheadline)
+                }
+            } else {
+                Text(lines.map { "\($0.quantity) × \(dishName($0))" }.joined(separator: " + "))
                     .font(.subheadline)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.82)
             }
             if phase != .served {
                 ticketActions(ticket, lines: lines, phase: phase, urgent: urgent && phase == .received)
@@ -219,19 +226,29 @@ struct RestaurantKitchenBoard: View {
         }
     }
 
-    private func ticketHeading(_ ticket: Ticket) -> some View {
+    private func ticketHeading(_ ticket: Ticket, compact: Bool) -> some View {
         HStack(spacing: 9) {
             Image(systemName: "fork.knife")
                 .font(.system(size: 18, weight: .semibold))
-                .frame(width: 35, height: 35)
+                .frame(width: compact ? 30 : 35, height: compact ? 30 : 35)
                 .background(COVITheme.champagne, in: RoundedRectangle(cornerRadius: 9))
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(ticket.table.label).font(.headline)
+            if compact {
+                let name = accounts.first(where: { $0.id == ticket.order.createdByID })?.fullName
+                (Text(ticket.table.label).fontWeight(.semibold) +
+                    Text(name.flatMap { $0.isEmpty ? nil : " · \($0)" } ?? ""))
+                    .font(.subheadline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.78)
                     .accessibilityAddTraits(.isHeader)
-                if let name = accounts.first(where: { $0.id == ticket.order.createdByID })?.fullName,
-                   !name.isEmpty {
-                    Text("Ouverte par \(name)").font(.caption).foregroundStyle(COVITheme.secondaryText)
+            } else {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(ticket.table.label).font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                    if let name = accounts.first(where: { $0.id == ticket.order.createdByID })?.fullName,
+                       !name.isEmpty {
+                        Text("Ouverte par \(name)").font(.caption).foregroundStyle(COVITheme.secondaryText)
+                    }
                 }
             }
         }
