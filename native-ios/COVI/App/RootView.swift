@@ -396,43 +396,47 @@ private struct COVIWelcome: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 12) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            Image("WelcomeMark").resizable().scaledToFit().frame(width: 144)
-                                .accessibilityLabel("COVI, Commerce & Vie")
-                                .padding(.bottom, 8)
-                            Text(dynamicTypeSize.isAccessibilitySize
-                                ? "Le système d’exploitation de votre commerce"
-                                : "Le système\nd’exploitation de\nvotre commerce")
-                                .font(.system(size: headingSize, weight: .bold))
-                                .fixedSize(horizontal: false, vertical: true)
-                                .accessibilityAddTraits(.isHeader)
-                            Capsule().fill(COVITheme.sand).frame(width: 62, height: 5)
-                                .accessibilityHidden(true)
-                            Text("Gérez vos ventes, votre stock, votre équipe et vos opérations au quotidien, depuis votre iPhone.")
-                                .font(.body)
-                                .foregroundStyle(COVITheme.secondaryText)
-                                .frame(maxWidth: 284, alignment: .leading)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, 30)
-                        .padding(.top, 12)
-                        WelcomeTradePhoto()
-                            .accessibilityLabel("Boutique, Restaurant, Salon de coiffure")
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Image("WelcomeMark").resizable().scaledToFit().frame(width: 144)
+                            .accessibilityLabel("COVI, Commerce & Vie")
+                            .padding(.bottom, 8)
+                        Text(dynamicTypeSize.isAccessibilitySize
+                            ? "Le système d’exploitation de votre commerce"
+                            : "Le système\nd’exploitation de\nvotre commerce")
+                            .font(.system(size: headingSize, weight: .bold))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
+                        Capsule().fill(COVITheme.sand).frame(width: 62, height: 5)
+                            .accessibilityHidden(true)
+                        Text("Gérez vos ventes, votre stock, votre équipe et vos opérations au quotidien, depuis votre iPhone.")
+                            .font(.body)
+                            .foregroundStyle(COVITheme.secondaryText)
+                            .frame(maxWidth: 284, alignment: .leading)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 30)
+                    .padding(.top, 12)
+                    WelcomeTradePhoto()
+                        .accessibilityLabel("Boutique, Restaurant, Salon de coiffure")
+
+                    // La planche place les deux actions directement sous les trois métiers.
+                    // Les conserver dans le même défilement évite un grand vide sur iPhone
+                    // et empêche un pied fixe de masquer le contenu en Dynamic Type.
+                    VStack(spacing: 12) {
+                        COVIButton("Commencer", trailingSystemImage: "arrow.right") { path.append(.register) }
+                        COVIButton("Se connecter", role: .secondary) { path.append(.login) }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 4)
+                    .padding(.bottom, 16)
                     .frame(maxWidth: 520)
-                    .frame(maxWidth: .infinity)
                 }
-                VStack(spacing: 12) {
-                    COVIButton("Commencer", trailingSystemImage: "arrow.right") { path.append(.register) }
-                    COVIButton("Se connecter", role: .secondary) { path.append(.login) }
-                }
-                .padding(.horizontal, 18)
-                .padding(.vertical, 16)
                 .frame(maxWidth: 520)
+                .frame(maxWidth: .infinity)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .foregroundStyle(COVITheme.navy)
             .background(COVIBackdrop())
             .navigationDestination(for: Route.self) { route in
