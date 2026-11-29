@@ -436,6 +436,7 @@ private struct COVIWelcome: View {
                 .frame(maxWidth: 520)
                 .frame(maxWidth: .infinity)
             }
+            .defaultScrollAnchor(.top)
             .scrollBounceBehavior(.basedOnSize)
             .foregroundStyle(COVITheme.navy)
             .background(COVIBackdrop())

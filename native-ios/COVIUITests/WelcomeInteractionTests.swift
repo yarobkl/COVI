@@ -50,8 +50,12 @@ final class WelcomeAccessibilityInteractionTests: XCTestCase {
         ]
         app.launch()
 
+        let logo = app.images["COVI, Commerce & Vie"]
+        XCTAssertTrue(logo.waitForExistence(timeout: 15))
+        XCTAssertGreaterThanOrEqual(logo.frame.minY, 0,
+                                    "L'accueil XXXL doit s'ouvrir en haut, sans masquer la marque")
         XCTAssertTrue(app.staticTexts["Le système d’exploitation de votre commerce"]
-            .waitForExistence(timeout: 15))
+            .waitForExistence(timeout: 5))
         let start = app.buttons["Commencer"]
         for _ in 0..<4 where !start.isHittable { app.swipeUp() }
         XCTAssertTrue(start.isHittable)
