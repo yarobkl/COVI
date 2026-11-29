@@ -20,22 +20,30 @@ final class SalonReportInteractionTests: XCTestCase {
         XCTAssertTrue(period.waitForExistence(timeout: 8))
 
         let absences = app.buttons["salon-report-absences"]
+        for _ in 0..<3 where !absences.isHittable { app.swipeUp() }
         XCTAssertTrue(absences.isHittable)
         absences.tap()
 
         XCTAssertTrue(app.navigationBars["Absences clients"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Cliente de démonstration"].exists)
-        XCTAssertTrue(app.staticTexts["Rendez-vous de démonstration"].exists)
-        XCTAssertTrue(app.staticTexts["Chloé M."].exists)
+        assertRecordedAbsence(in: app)
     }
 
     func testAbsenceDiagnosticOpensTheRealDetail() {
         let app = launch(scenario: "salon-report-absences")
 
         XCTAssertTrue(app.navigationBars["Absences clients"].waitForExistence(timeout: 15))
-        XCTAssertTrue(app.staticTexts["Cliente de démonstration"].exists)
-        XCTAssertTrue(app.staticTexts["Rendez-vous de démonstration"].exists)
+        assertRecordedAbsence(in: app)
         XCTAssertFalse(app.staticTexts["Aucune absence"].exists)
+    }
+
+    private func assertRecordedAbsence(in app: XCUIApplication) {
+        let row = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH 'salon-report-absence-'"))
+            .firstMatch
+        XCTAssertTrue(row.waitForExistence(timeout: 8))
+        XCTAssertTrue(row.label.contains("Cliente de démonstration"))
+        XCTAssertTrue(row.label.contains("Rendez-vous de démonstration"))
+        XCTAssertTrue(row.label.contains("Chloé M."))
     }
 
     private func launch(scenario: String) -> XCUIApplication {

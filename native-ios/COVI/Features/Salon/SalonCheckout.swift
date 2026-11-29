@@ -662,6 +662,7 @@ struct SalonReport: View {
                                 .font(.caption).foregroundStyle(COVITheme.secondaryText)
                         }
                         .accessibilityElement(children: .combine)
+                        .accessibilityIdentifier("salon-report-absence-\(visit.id.uuidString)")
                     }
                 }
             }
