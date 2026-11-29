@@ -74,7 +74,8 @@ struct SystemSettings: View {
             currency = shop.currencyCode
             profileName = session.displayName
 #if DEBUG && targetEnvironment(simulator)
-            if let diagnostics, diagnostics.scenario == .salonSettings {
+            if let diagnostics,
+               diagnostics.scenario == .salonSettings || diagnostics.scenario == .salonMore {
                 cloud = "Compte iCloud non vérifié"
                 await diagnostics.signalAfterPresentation()
                 return
@@ -143,6 +144,7 @@ struct SystemSettings: View {
                 Divider()
                 COVIIconRow(symbol: "icloud", title: "Stockage local et iCloud",
                     detail: cloud, accessory: nil)
+                    .accessibilityElement(children: .combine)
                     .accessibilityIdentifier("salon-settings-cloud-status")
                     .accessibilityValue(cloud)
                 Button("Vérifier la connexion iCloud") { Task { await refresh() } }
