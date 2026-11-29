@@ -97,6 +97,7 @@ struct SalonSpace: View {
                     Label("RDV", systemImage: "plus").labelStyle(.titleAndIcon)
                 }
                 .accessibilityLabel("Nouveau rendez-vous")
+                .accessibilityIdentifier("salon-today-new-appointment")
                 .buttonStyle(.borderedProminent)
                 .tint(COVITheme.navy)
                 .disabled(activeTeam.isEmpty)
@@ -535,6 +536,7 @@ struct SalonSpace: View {
                                 SalonAppointmentEditor(visit: visit, shop: shop.id, actor: actor,
                                     clients: clients, menu: menu, team: team)
                             } label: { appointmentSummary(visit) }
+                            .accessibilityIdentifier("salon-today-open-appointment")
                         } else {
                             appointmentSummary(visit)
                         }
