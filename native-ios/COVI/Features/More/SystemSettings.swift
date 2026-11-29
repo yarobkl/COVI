@@ -61,6 +61,7 @@ struct SystemSettings: View {
                 }
                 if !message.isEmpty {
                     Text(message).font(.footnote)
+                        .accessibilityIdentifier("salon-settings-message")
                 }
             }
             .foregroundStyle(COVITheme.navy)
@@ -122,6 +123,7 @@ struct SystemSettings: View {
                     NavigationLink { OwnerSettings(shop: shop, pinManager: pin) } label: {
                         COVIIconRow(symbol: "circle.grid.3x3", title: "Codes PIN et accès", detail: nil)
                     }
+                    .accessibilityIdentifier("salon-settings-secure-access")
                 }
                 Divider()
                 COVIIconRow(symbol: "shield", title: "Remboursements",
@@ -141,6 +143,8 @@ struct SystemSettings: View {
                 Divider()
                 COVIIconRow(symbol: "icloud", title: "Stockage local et iCloud",
                     detail: cloud, accessory: nil)
+                    .accessibilityIdentifier("salon-settings-cloud-status")
+                    .accessibilityValue(cloud)
                 Button("Vérifier la connexion iCloud") { Task { await refresh() } }
                     .font(.footnote.weight(.semibold))
                 if actor == shop.ownerID {
@@ -168,7 +172,9 @@ struct SystemSettings: View {
                 TextField("Nom du profil", text: $profileName)
                     .textContentType(.name)
                     .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("salon-settings-profile-name")
                 Button("Enregistrer le nom") { saveProfileName() }
+                    .accessibilityIdentifier("salon-settings-save-profile")
                     .disabled(profileName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                               profileName == session.displayName)
             }

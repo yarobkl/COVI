@@ -125,19 +125,23 @@ struct MoreSpace: View {
                             } label: {
                                 COVIIconRow(symbol: "scissors", title: "Catalogue prestations & produits", detail: nil)
                             }
+                            .accessibilityIdentifier("salon-more-catalog")
                             Divider()
                             Button { destination = .salonReport } label: {
                                 COVIIconRow(symbol: "chart.bar", title: "Rapports & Commissions équipe", detail: nil)
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("salon-more-report")
                             Divider()
                             NavigationLink { LocalShopCard(shop: shop) } label: {
                                 COVIIconRow(symbol: "link", title: "Fiche à partager et QR", detail: "Fiche locale")
                             }
+                            .accessibilityIdentifier("salon-more-share-card")
                             Divider()
                             NavigationLink { SalonTeamSettings(shop: shop, actor: actor) } label: {
                                 COVIIconRow(symbol: "person.3", title: "Équipe, Rôles & Codes PIN", detail: nil)
                             }
+                            .accessibilityIdentifier("salon-more-team")
                         }
                     }
                 }
@@ -191,7 +195,9 @@ struct MoreSpace: View {
                         Divider()
                         Button { destination = .settings } label: {
                             COVIIconRow(symbol: "gearshape", title: "Profil et paramètres de sécurité", detail: nil)
-                        }.buttonStyle(.plain)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("salon-more-settings")
                         Divider()
                         NavigationLink { HelpPrivacyView(kind: shop.kind) } label: {
                             COVIIconRow(symbol: "questionmark.circle", title: "Aide & Confidentialité", detail: nil)
@@ -310,6 +316,7 @@ struct MoreSpace: View {
             .accessibilityElement(children: .combine)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("salon-more-profile")
         .accessibilityHint("Ouvre les paramètres")
     }
 
