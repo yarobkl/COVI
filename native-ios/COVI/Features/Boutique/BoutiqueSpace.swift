@@ -75,6 +75,7 @@ struct BoutiqueSpace: View {
                         Image(systemName: "cart")
                     }
                     .accessibilityLabel("Vendre")
+                    .accessibilityIdentifier("boutique-home-start-sale")
                 }
             }
         }
@@ -128,10 +129,12 @@ struct BoutiqueSpace: View {
                                     title: "Stock faible · \(label)",
                                     detail: lowStock.first.map { "\($0.title) · \($0.stockOnHand - $0.stockReserved) en stock" } ?? "Aucune alerte")
                             }
+                            .accessibilityIdentifier("boutique-home-low-stock")
                             Divider()
                             NavigationLink { BoutiqueArrivals(shop: shop, actor: actor, goods: goods) } label: {
                                 COVIIconRow(symbol: "shippingbox", title: "Arrivages", detail: "Consulter les lots et les livraisons")
                             }
+                            .accessibilityIdentifier("boutique-home-arrivals")
                         }
                     }
                 }
@@ -155,6 +158,7 @@ struct BoutiqueSpace: View {
                                         title: "#V-\(sale.id.uuidString.prefix(4).uppercased()) · \(COVIMoney.text(sale.totalMinor, currency: shop.currencyCode))",
                                         detail: (methods + [date]).joined(separator: " · "))
                                 }
+                                .accessibilityIdentifier("boutique-home-receipt-\(sale.id.uuidString)")
                             }
                         }
                     }
@@ -192,6 +196,7 @@ struct BoutiqueSpace: View {
                     Text(count == 1 ? "1 vente" : "\(count) ventes").font(.subheadline)
                 }
                 .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("boutique-home-sales-summary")
             }
             Rectangle().fill(.white.opacity(0.58)).frame(height: 1).accessibilityHidden(true)
             paymentLayout {
@@ -228,6 +233,8 @@ struct BoutiqueSpace: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier(title == "Espèces"
+            ? "boutique-home-cash-summary" : "boutique-home-mobile-summary")
     }
 
     private func homeMoney(_ amount: Decimal) -> String {
