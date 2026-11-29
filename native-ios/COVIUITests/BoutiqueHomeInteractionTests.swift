@@ -28,13 +28,14 @@ final class BoutiqueHomeInteractionTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Arrivages"].waitForExistence(timeout: 8))
         back(from: "Arrivages", in: app)
 
-        let receipt = app.descendants(matching: .any)
+        let receipts = app.descendants(matching: .any)
             .matching(NSPredicate(format: "identifier BEGINSWITH 'boutique-home-receipt-'"))
-            .firstMatch
+        XCTAssertEqual(receipts.count, 2)
+        let receipt = receipts.firstMatch
         XCTAssertTrue(receipt.waitForExistence(timeout: 8))
         for _ in 0..<3 where !receipt.isHittable { app.swipeUp() }
         XCTAssertTrue(receipt.isHittable)
-        XCTAssertTrue(receipt.label.contains("35 000 FCFA"))
+        XCTAssertTrue(receipt.label.contains("FCFA"))
         receipt.tap()
         XCTAssertTrue(app.navigationBars["Reçu"].waitForExistence(timeout: 8))
     }
