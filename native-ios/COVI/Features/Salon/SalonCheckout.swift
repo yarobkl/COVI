@@ -557,6 +557,7 @@ struct SalonReport: View {
                         attendanceCard(attendance)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("salon-report-absences")
                     .accessibilityHint("Affiche les rendez-vous marqués absents sur la période")
                 } else {
                     attendanceCard(attendance)
@@ -696,6 +697,7 @@ struct SalonReport: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("salon-report-period")
         .accessibilityLabel("Période du rapport")
         .accessibilityValue(periodTitle)
     }
