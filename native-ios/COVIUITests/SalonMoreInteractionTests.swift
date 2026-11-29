@@ -41,13 +41,12 @@ final class SalonMoreInteractionTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Camille Démo")
 
         name.tap()
-        name.typeKey("a", modifierFlags: .command)
-        name.typeText("Camille Salon")
+        name.typeText(" Salon")
         let save = app.buttons["salon-settings-save-profile"]
         XCTAssertTrue(save.isEnabled)
         save.tap()
         XCTAssertTrue(app.staticTexts["salon-settings-message"].waitForExistence(timeout: 8))
-        XCTAssertEqual(name.value as? String, "Camille Salon")
+        XCTAssertEqual(name.value as? String, "Camille Démo Salon")
     }
 
     private func launch(scenario: String) -> XCUIApplication {
