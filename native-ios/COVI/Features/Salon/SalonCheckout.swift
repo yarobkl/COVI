@@ -55,6 +55,7 @@ struct SalonCheckout: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Importer un RDV", systemImage: "calendar.badge.plus") { importing = true }
+                    .accessibilityIdentifier("salon-checkout-import")
             }
         }
         .sheet(isPresented: $importing) {
@@ -91,7 +92,9 @@ struct SalonCheckout: View {
                 if !message.isEmpty { Text(message).font(.footnote).foregroundStyle(COVITheme.navy) }
                 COVIButton(paymentTitle) {
                     quoted = total; confirm = true
-                }.disabled(!canPay)
+                }
+                .accessibilityIdentifier("salon-checkout-pay")
+                .disabled(!canPay)
             }.padding(.horizontal, 18).padding(.vertical, 12).background(COVITheme.cream)
     }
     private func prepare() {
@@ -113,6 +116,7 @@ struct SalonCheckout: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Ticket en cours · " + (client?.name ?? "Vente directe"))
                             .font(.title3.bold()).fixedSize(horizontal: false, vertical: true)
+                            .accessibilityIdentifier("salon-checkout-ticket-title")
                         if basket.isEmpty {
                             Text("Importez un rendez-vous ou ajoutez une prestation et ses produits.")
                                 .foregroundStyle(COVITheme.secondaryText)
@@ -140,6 +144,7 @@ struct SalonCheckout: View {
                         }
                         Button("Modifier le ticket", systemImage: "plus.circle") { editing = true }
                             .frame(minHeight: 44)
+                            .accessibilityIdentifier("salon-checkout-edit-ticket")
                     }
                 }
     }
@@ -174,6 +179,7 @@ struct SalonCheckout: View {
                                                 in: RoundedRectangle(cornerRadius: 14))
                                     }.buttonStyle(.plain)
                                     .accessibilityAddTraits(tender == option ? .isSelected : [])
+                                    .accessibilityIdentifier("salon-checkout-tender-\(option.rawValue)")
                                 }
                             }
                         }
@@ -191,6 +197,7 @@ struct SalonCheckout: View {
                                 HStack {
                                     TextField("0", text: $received).keyboardType(.numberPad)
                                         .multilineTextAlignment(.trailing).accessibilityLabel("Montant reçu")
+                                        .accessibilityIdentifier("salon-checkout-cash-received")
                                     Text(shop.currencyCode)
                                 }
                             }
@@ -312,9 +319,11 @@ struct SalonCatalog: View {
                     Text("Prestations (\(menu.filter(\.isService).count))").tag(true)
                     Text("Produits (\(menu.filter { !$0.isService }.count))").tag(false)
                 }.pickerStyle(.segmented)
+                .accessibilityIdentifier("salon-catalog-kind")
                 HStack {
                     Image(systemName: "magnifyingglass").font(.system(size: 20)).accessibilityHidden(true)
                     TextField("Rechercher une prestation ou un soin…", text: $search)
+                        .accessibilityIdentifier("salon-catalog-search")
                 }.padding(14).background(COVITheme.navy.opacity(0.06), in: RoundedRectangle(cornerRadius: 14))
                 if filtered.isEmpty {
                     ContentUnavailableView(search.isEmpty ? "Catalogue vide" : "Aucun résultat",
@@ -345,6 +354,7 @@ struct SalonCatalog: View {
                                         }
                                     }.padding(.vertical, 12).foregroundStyle(COVITheme.navy)
                                 }.buttonStyle(.plain)
+                                .accessibilityIdentifier("salon-catalog-item-\(item.title)")
                                 if item.id != filtered.last?.id { Divider() }
                             }
                         }
@@ -355,7 +365,10 @@ struct SalonCatalog: View {
         .background(COVIBackdrop())
         .navigationTitle("Catalogue salon")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Ajouter", systemImage: "plus") { adding = true } }
+        .toolbar {
+            Button("Ajouter", systemImage: "plus") { adding = true }
+                .accessibilityIdentifier("salon-catalog-add")
+        }
         .sheet(isPresented: $adding) {
             NavigationStack {
                 addForm.toolbar { Button("Fermer") { adding = false } }
