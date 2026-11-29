@@ -2078,6 +2078,15 @@ authentification. **Déploiement suspendu** en attendant la confirmation précis
 du retrait des droits publics de ces trois types ; le type `Users` préexistant
 doit rester inchangé.
 
+## Passage natif lot 3 — Salon Aujourd’hui (29 novembre 2026)
+
+- Reprise au dernier commit distant vert `5b43685`, sans modifier le backend, la signature ou la production.
+- Commit fonctionnel `9a35fa0` sur `feature/covi-2-native` : deux identifiants d’accessibilité stables et `SalonTodayInteractionTests.swift` couvrent l’ouverture d’un rendez-vous existant, le retour au tableau de bord et l’ouverture/fermeture du formulaire natif `Nouveau rendez-vous`.
+- GitHub Actions [`46250775394`](https://github.com/yarobkl/COVI/actions/runs/46250775394) entièrement vert : build-for-testing, 168 XCTest (0 échec), build Release simulateur, 11 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- La capture `salon-today.png` a été contrôlée après le build : résumé `4 rendez-vous`, montant encaissé, sections `Passages spontanés`, `Prochains rendez-vous`, statuts colorés et barre native restent conformes à la structure de la référence `058F98E6`. Cette vérification ne couvre pas VoiceOver ni le toucher sur iPhone physique.
+- Preuve visuelle : artefact [`15306876860`](https://github.com/yarobkl/COVI/actions/runs/46250775394/artifacts/15306876860), 41 351 604 octets, empreinte `sha256:6ae6f1a7d78024b1fccf653877fd3a0c52587a0355e283a029893695c7e1cb85`.
+- Aucun TestFlight n’a été envoyé : les lots 2 à 9 et les validations physiques restent incomplets.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
