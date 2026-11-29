@@ -261,6 +261,71 @@ final class CommerceFlowTests: XCTestCase {
         XCTAssertEqual(summary.availableUnits, .zero)
     }
 
+    func testHeaderAlertsKeepBoutiqueStockAndSyncIsolatedByShop() {
+        let owner = UUID()
+        let shop = Establishment(ownerID: owner, name: "Marché", kind: .boutique, city: "Brazzaville")
+        let other = Establishment(ownerID: owner, name: "Autre", kind: .boutique, city: "Pointe-Noire")
+        let low = CatalogItem(establishmentID: shop.id, title: "Chemise", priceMinor: 10_000)
+        low.stockOnHand = 2
+        let suspended = CatalogItem(establishmentID: shop.id, title: "Veste", priceMinor: 20_000)
+        suspended.soldOut = true
+        let foreign = CatalogItem(establishmentID: other.id, title: "Chaussure", priceMinor: 30_000)
+        foreign.stockOnHand = -1
+        let conflict = OutboxEvent(establishmentID: shop.id, entityID: UUID(),
+                                   eventType: "business.v1", payloadJSON: Data())
+        conflict.state = .conflict
+        let foreignFailure = OutboxEvent(establishmentID: other.id, entityID: UUID(),
+                                         eventType: "business.v1", payloadJSON: Data())
+        foreignFailure.state = .failed
+
+        let alerts = COVIAlertSnapshot.make(shop: shop,
+            items: [low, suspended, foreign], orders: [], lines: [], visits: [],
+            events: [conflict, foreignFailure])
+
+        XCTAssertEqual(alerts.map(\.id), ["sync", "boutique-low-stock"])
+        XCTAssertEqual(alerts.last?.title, "1 article en stock faible")
+        XCTAssertEqual(alerts.last?.detail, "Chemise · 2 disponible(s)")
+    }
+
+    func testHeaderAlertsUseOnlyActiveRestaurantTickets() {
+        let shop = Establishment(ownerID: UUID(), name: "Le Brazza", kind: .restaurant, city: "Brazzaville")
+        let order = CommerceOrder(establishmentID: shop.id, createdByID: shop.ownerID)
+        order.state = .accepted
+        let ready = OrderLine(orderID: order.id, catalogItemID: UUID(), quantity: 1, unitPriceMinor: 5_000)
+        ready.preparation = Prep.ready.rawValue
+        let waiting = OrderLine(orderID: order.id, catalogItemID: UUID(), quantity: 1, unitPriceMinor: 4_000)
+        waiting.preparation = Prep.received.rawValue
+        let now = Date(timeIntervalSince1970: 20_000)
+        waiting.sentAt = now.addingTimeInterval(-601)
+        let closed = CommerceOrder(establishmentID: shop.id, createdByID: shop.ownerID)
+        closed.state = .completed
+        let ignored = OrderLine(orderID: closed.id, catalogItemID: UUID(), quantity: 1, unitPriceMinor: 1_000)
+        ignored.preparation = Prep.ready.rawValue
+
+        let alerts = COVIAlertSnapshot.make(shop: shop, items: [], orders: [order, closed],
+            lines: [ready, waiting, ignored], visits: [], events: [], now: now)
+
+        XCTAssertEqual(alerts.map(\.id), ["restaurant-ready", "restaurant-urgent"])
+        XCTAssertEqual(alerts.map(\.title), ["1 ticket prêt", "1 ticket en attente"])
+    }
+
+    func testHeaderAlertsFlagOnlyOverdueOpenSalonVisits() {
+        let shop = Establishment(ownerID: UUID(), name: "Salon", kind: .salon, city: "Brazzaville")
+        let now = Date(timeIntervalSince1970: 20_000)
+        let overdue = SalonVisit(shop: shop.id, client: UUID(), service: UUID(), stylist: "Mireille",
+            start: now.addingTimeInterval(-3_600), end: now.addingTimeInterval(-60), walkIn: false)
+        let future = SalonVisit(shop: shop.id, client: UUID(), service: UUID(), stylist: "Sarah",
+            start: now.addingTimeInterval(600), end: now.addingTimeInterval(1_800), walkIn: false)
+        let foreign = SalonVisit(shop: UUID(), client: UUID(), service: UUID(), stylist: "Grâce",
+            start: now.addingTimeInterval(-3_600), end: now.addingTimeInterval(-60), walkIn: false)
+
+        let alerts = COVIAlertSnapshot.make(shop: shop, items: [], orders: [], lines: [],
+            visits: [overdue, future, foreign], events: [], now: now)
+
+        XCTAssertEqual(alerts.map(\.id), ["salon-overdue"])
+        XCTAssertEqual(alerts.first?.title, "1 rendez-vous à clôturer")
+    }
+
     func testStockCSVExportsOnlyOwnShopWithSuspendedStatus() {
         let shop = UUID()
         let item = CatalogItem(establishmentID: shop, title: "Riz, local", priceMinor: 1_500)

@@ -30,6 +30,17 @@ final class RestaurantKitchenInteractionTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Enregistré sur cet iPhone · iCloud non activé"].exists)
         app.buttons["Fermer"].tap()
         XCTAssertTrue(activeTickets.waitForExistence(timeout: 5))
+
+        let alerts = app.buttons["Alertes"]
+        XCTAssertTrue(alerts.isHittable)
+        XCTAssertEqual(alerts.value as? String, "2 alertes")
+        alerts.tap()
+        XCTAssertTrue(app.navigationBars["Alertes"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["1 ticket prêt"].exists)
+        XCTAssertTrue(app.staticTexts["1 ticket en attente"].exists)
+        app.buttons["Fermer"].tap()
+        XCTAssertTrue(activeTickets.waitForExistence(timeout: 5))
+
         XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@",
             "Pris en charge ·")).firstMatch.exists)
         let takeCharge = app.buttons.matching(NSPredicate(format: "label == %@", "Prendre en charge"))

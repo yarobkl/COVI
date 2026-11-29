@@ -42,14 +42,15 @@ struct RootView: View {
                 VStack(spacing: 0) {
                     if let shop = shops.first(where: { $0.id == preferred }) ?? shops.first,
                        let role = role(shop, account) {
-                        HStack(spacing: 0) {
+                        HStack(spacing: 6) {
                             COVIShopHeader(shop: shop) { spaceSheet = .spaces }
+                            ShopAlertButton(shop: shop)
                             if role == .owner {
                                 ShopSyncStatus(shop: shop)
                                     .id(shop.id)
-                                    .padding(.trailing, 16)
                             }
                         }
+                        .padding(.trailing, 16)
                         DynamicTabView(establishment: shop, accountID: account, role: role,
                                        pinManager: pinManager, onSwitchShop: { spaceSheet = .spaces })
                             .id("\(account)-\(shop.id)-\(role.rawValue)")
