@@ -2109,6 +2109,18 @@ doit rester inchangé.
 - Preuve visuelle : artefact [`15313378141`](https://github.com/yarobkl/COVI/actions/runs/46268344615/artifacts/15313378141), 41 369 211 octets, empreinte `sha256:142a84b93138651eecdb8155961107a0b149c40318dc56d0a9231fa82ed6043d`.
 - Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
 
+## Passage natif lot 3 — Salon Plus et Paramètres (29 novembre 2026)
+
+- Reprise au dernier commit distant vert `d00004e`, sans modifier le backend, la signature, CloudKit Production ou TestFlight.
+- Le commit `33444c3` ajoute des contrats d’accessibilité stables et deux parcours dans `SalonMoreInteractionTests.swift` : Plus → Catalogue → Fiche établissement → Paramètres ; contrôle de l’état iCloud, de l’accès sécurisé et du profil dans Paramètres.
+- Les premiers contrôles ont révélé deux limites réelles : l’appel CloudKit du diagnostic `salon-more` empêchait la route Paramètres de se stabiliser, puis l’ancien écran propriétaire `OwnerSettings`, rattaché à la référence Restaurant `A30B3A65`, ne répondait pas dans ce scénario Salon. Le correctif `8c215f9` isole uniquement les diagnostics DEBUG du simulateur et combine correctement l’état iCloud pour l’accessibilité. Le commit `ffba544` donne aussi un titre explicite « Équipe & Accès » à la destination propriétaire.
+- Le parcours `D2C012FF` final reste centré sur la maquette Salon : routes Catalogue, fiche établissement et Paramètres, statut iCloud isolé, contrôle d’accès visible, modification puis sauvegarde réelle du nom de profil. Le commit `1f37f65` rend cette mutation déterministe sans affaiblir le test.
+- Le run `46280278162` a exécuté 17/17 XCUITest standard et 2/2 XCUITest XXXL sans échec, mais GitHub a annulé le job après leur réussite car la matrice dépassait sa limite historique de 20 minutes. Le commit `af2839f` porte cette limite à 30 minutes, sans retirer aucun test.
+- GitHub Actions [`46282375072`](https://github.com/yarobkl/COVI/actions/runs/46282375072) est entièrement vert : build-for-testing, 168 XCTest (0 échec), build Release simulateur, 17 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- Preuve générée : artefact [`15319607728`](https://github.com/yarobkl/COVI/actions/runs/46282375072/artifacts/15319607728), 41 377 313 octets, empreinte `sha256:fb843290805468e06e4032df299b5f1ccee89f97835be227444e2675e725971b`. L’artefact contient les captures récentes `salon-more.png` et `salon-settings.png`.
+- L’environnement de fichiers s’est interrompu après le téléchargement de l’artefact : les deux PNG récents n’ont pas pu être rouverts pendant ce passage. La comparaison visuelle antérieure avec `D2C012FF` reste documentée, mais aucune nouvelle conformité visuelle n’est déclarée tant que ces captures ne sont pas réinspectées. VoiceOver, le toucher et les flux de déconnexion/iCloud sur iPhone physique restent également à vérifier.
+- Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
