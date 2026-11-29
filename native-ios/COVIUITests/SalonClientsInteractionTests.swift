@@ -30,7 +30,7 @@ final class SalonClientsInteractionTests: XCTestCase {
         newAppointment.tap()
         XCTAssertTrue(app.navigationBars["Nouveau rendez-vous"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["Confirmer le rendez-vous"].exists)
-        XCTAssertTrue(app.buttons["salon-booking-client"].label.contains("Mireille K."))
+        XCTAssertEqual(app.buttons["salon-booking-client"].value as? String, "Mireille K.")
         app.buttons["Annuler"].tap()
         XCTAssertTrue(app.navigationBars["Fiche client"].waitForExistence(timeout: 8))
     }

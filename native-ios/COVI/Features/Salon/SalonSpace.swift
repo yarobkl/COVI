@@ -938,6 +938,7 @@ struct SalonBooking: View {
                                     extra: chosenClient.flatMap { $0.phone.isEmpty ? nil : $0.phone }, showsChevron: true)
                             }
                             .accessibilityIdentifier("salon-booking-client")
+                            .accessibilityValue(chosenClient?.name ?? "Aucun client sélectionné")
                             Divider()
                             Menu {
                                 Picker("Prestation", selection: $item) {
