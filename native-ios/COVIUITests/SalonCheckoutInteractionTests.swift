@@ -10,7 +10,9 @@ final class SalonCheckoutInteractionTests: XCTestCase {
         XCTAssertEqual(ticket.label, "Ticket en cours · Mireille K.")
         XCTAssertTrue(app.staticTexts["Tresses Box Braids"].exists)
         XCTAssertTrue(app.staticTexts["Sérum Karité & Argan"].exists)
-        XCTAssertTrue(app.staticTexts["Monnaie à rendre"].exists)
+        let change = app.descendants(matching: .any)["salon-checkout-change"]
+        XCTAssertTrue(change.exists)
+        XCTAssertTrue(change.label.contains("Monnaie à rendre"))
 
         let pay = app.buttons["salon-checkout-pay"]
         XCTAssertTrue(pay.isEnabled)
@@ -46,8 +48,9 @@ final class SalonCheckoutInteractionTests: XCTestCase {
 
         product.tap()
         XCTAssertTrue(app.navigationBars["Fiche catalogue"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.staticTexts["Physique"].exists)
-        XCTAssertTrue(app.staticTexts["5"].exists)
+        let stock = app.descendants(matching: .any)["salon-catalog-physical-stock"]
+        XCTAssertTrue(stock.waitForExistence(timeout: 8))
+        XCTAssertEqual(stock.value as? String, "5")
     }
 
     private func launch(scenario: String) -> XCUIApplication {

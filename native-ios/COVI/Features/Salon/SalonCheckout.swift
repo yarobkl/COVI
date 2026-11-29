@@ -204,6 +204,7 @@ struct SalonCheckout: View {
                             if let total, let cash = Int64(received), cash >= total {
                                 LabeledContent("Monnaie à rendre", value: COVIMoney.text(cash - total, currency: shop.currencyCode))
                                     .foregroundStyle(COVITheme.success)
+                                    .accessibilityIdentifier("salon-checkout-change")
                             }
                         } else {
                             Text("Vérifiez la réception sur le compte du commerce avant de confirmer. Une référence seule ne prouve pas le paiement.")
@@ -460,6 +461,10 @@ private struct SalonCatalogEditor: View {
             if !item.isService {
                 Section("Inventaire du produit") {
                     LabeledContent("Physique", value: String(item.stockOnHand))
+                        .accessibilityElement(children: .combine)
+                        .accessibilityLabel("Stock physique")
+                        .accessibilityValue(String(item.stockOnHand))
+                        .accessibilityIdentifier("salon-catalog-physical-stock")
                     LabeledContent("Réservé", value: String(item.stockReserved))
                     TextField("Quantité réellement comptée", text: $counted).keyboardType(.numberPad)
                     TextField("Motif de l'inventaire", text: $reason)
