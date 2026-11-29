@@ -106,11 +106,13 @@ struct SalonSpace: View {
                     Image(systemName: showsAgendaGrid ? "list.bullet" : "rectangle.split.3x1")
                 }
                 .accessibilityLabel(showsAgendaGrid ? "Afficher la liste du jour" : "Afficher le planning par collaborateur")
+                .accessibilityIdentifier("salon-agenda-mode-toggle")
                 if textSize.isAccessibilitySize {
                     Button(action: startAgendaBooking) {
                         Image(systemName: "plus.circle")
                     }
                     .accessibilityLabel("Nouveau rendez-vous")
+                    .accessibilityIdentifier("salon-agenda-new-appointment")
                     .disabled(activeTeam.isEmpty)
                 }
             }
@@ -502,6 +504,7 @@ struct SalonSpace: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Choisir une date")
+        .accessibilityIdentifier("salon-agenda-date-picker")
     }
 
     private func agendaAppointment(_ visit: SalonVisit) -> some View {
