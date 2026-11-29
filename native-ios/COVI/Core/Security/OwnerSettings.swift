@@ -120,6 +120,7 @@ struct OwnerSettings: View {
             }
             if !message.isEmpty { Text(message) }
         }
+        .navigationTitle("Équipe & Accès")
         .onAppear { name = shop.name }
         .scrollContentBackground(.hidden)
         .background(COVITheme.cream)
