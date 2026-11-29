@@ -2121,6 +2121,16 @@ doit rester inchangé.
 - Les deux PNG récents ont été rouverts et comparés par leur contenu à `D2C012FF`. `salon-more.png` conserve la palette crème/bleu nuit, le profil propriétaire, les groupes Gestion du salon et Système & Multi-espaces, les pictogrammes et la barre basse avec Plus sélectionné. `salon-settings.png` conserve le retour depuis Plus, la sécurité PIN et la carte de l’établissement actif (ville, devise, règlements et état iCloud). Écarts visibles consignés : les moyens de règlement occupent plusieurs lignes et la section basse de Paramètres demande de défiler ; la densité fine, VoiceOver, le toucher et les flux de déconnexion/iCloud sur iPhone physique restent à vérifier. Cette comparaison ne vaut pas conformité à 100 %.
 - Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
 
+## Passage natif lot 3 — Rapport Salon et absences (29 novembre 2026)
+
+- Reprise au dernier commit distant `4a680ff`, après réinspection des captures Salon Plus et Paramètres, sans mutation du backend, de CloudKit Production, de la signature ou de TestFlight.
+- Le commit `159308f` ajoute deux parcours dans `SalonReportInteractionTests.swift` et des identifiants d’accessibilité stables : ouverture du rapport réel, passage de la période mensuelle au jour, ouverture de la carte d’absences puis vérification du détail réellement enregistré ; lancement direct du même détail par le diagnostic dédié.
+- Le commit `b38b196` stabilise la preuve sans affaiblir les assertions : défilement jusqu’à la carte si nécessaire et contrôle de la ligne d’absence combinée, avec cliente, prestation et collaboratrice.
+- GitHub Actions [`46290762855`](https://github.com/yarobkl/COVI/actions/runs/46290762855) est entièrement vert : compilation des tests, 168 XCTest (0 échec), compilation Release simulateur, 19 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- Preuve générée : artefact [`15323382362`](https://github.com/yarobkl/COVI/actions/runs/46290762855/artifacts/15323382362), 41 386 719 octets, empreinte `sha256:4724c01246b2d198c13a730ef3a4935757224e93cf54c6c8e3834e9622631b4a`.
+- La vue « Demandes en ligne » de `57D4B495` n’est pas présentée comme achevée : le contrat `COVI_2_PRODUCT_SPEC.md` réserve l’unique exception web immédiate au menu/commande Restaurant et reporte le web Salon. Aucun faux backend ni demande publique simulée n’a été ajouté ; une décision de périmètre explicite est nécessaire avant cette autorité Salon.
+- Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
