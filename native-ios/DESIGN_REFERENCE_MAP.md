@@ -85,6 +85,13 @@ créneaux requièrent les données et autorisations correspondantes.
 La grille par collaborateur a été comparée à la référence `058F98E6`
 et reste accessible depuis la barre de navigation.
 
+Le commit `74f332e` ajoute deux parcours XCUITest ciblés sur cette
+navigation : liste du jour vers planning des trois collaborateurs puis
+retour, ouverture du calendrier natif et ouverture du vrai formulaire
+de rendez-vous. Les contrôles ont des identifiants d’accessibilité stables.
+La compilation macOS et l’exécution de ces nouveaux parcours restent à
+confirmer par GitHub Actions avant de compter cette preuve comme acquise.
+
 Les [captures de Salle et de son éditeur](https://github.com/yarobkl/COVI/actions/runs/45863543305/artifacts/15140357118)
 montrent le déplacement de Table 10 dans la grille et l’orientation de
 Table 6. La planche prévoit « Déplacer » dans le panneau contextuel.
