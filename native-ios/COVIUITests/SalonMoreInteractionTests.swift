@@ -33,16 +33,21 @@ final class SalonMoreInteractionTests: XCTestCase {
         XCTAssertTrue(secureAccess.waitForExistence(timeout: 15))
         let cloud = app.descendants(matching: .any)["salon-settings-cloud-status"]
         XCTAssertEqual(cloud.value as? String, "Compte iCloud non vérifié")
-
-        secureAccess.tap()
-        XCTAssertTrue(app.navigationBars["Équipe & Accès"].waitForExistence(timeout: 8))
-        app.navigationBars["Équipe & Accès"].buttons["Paramètres"].tap()
+        XCTAssertTrue(secureAccess.isHittable)
 
         let name = app.textFields["salon-settings-profile-name"]
         for _ in 0..<4 where !name.isHittable { app.swipeUp() }
         XCTAssertTrue(name.isHittable)
         XCTAssertEqual(name.value as? String, "Camille Démo")
-        XCTAssertFalse(app.buttons["salon-settings-save-profile"].isEnabled)
+
+        name.tap()
+        name.typeKey("a", modifierFlags: .command)
+        name.typeText("Camille Salon")
+        let save = app.buttons["salon-settings-save-profile"]
+        XCTAssertTrue(save.isEnabled)
+        save.tap()
+        XCTAssertTrue(app.staticTexts["salon-settings-message"].waitForExistence(timeout: 8))
+        XCTAssertEqual(name.value as? String, "Camille Salon")
     }
 
     private func launch(scenario: String) -> XCUIApplication {
