@@ -121,6 +121,7 @@ struct SalonSpace: View {
                 Button("Client", systemImage: "plus") { addingClient = true }
                     .buttonStyle(.borderedProminent)
                     .tint(COVITheme.navy)
+                    .accessibilityIdentifier("salon-clients-new-client")
             }
         }
         .navigationDestination(item: $clientProfileID) { id in
@@ -143,8 +144,10 @@ struct SalonSpace: View {
                     Section("Nouveau client") {
                         TextField("Nom du client", text: $newClient)
                             .textContentType(.name)
+                            .accessibilityIdentifier("salon-new-client-name")
                         COVIButton("Créer la fiche") { createClient() }
                             .disabled(newClient.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                            .accessibilityIdentifier("salon-new-client-create")
                         if !message.isEmpty { Text(message).foregroundStyle(.red) }
                     }
                 }
@@ -240,6 +243,7 @@ struct SalonSpace: View {
                                   nextVisit: nextVisit, absences: absencesByClient[client.id]?.count ?? 0)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("salon-client-\(client.name)")
                     .listRowInsets(EdgeInsets(top: 3, leading: 17, bottom: 3, trailing: 17))
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
@@ -265,6 +269,7 @@ struct SalonSpace: View {
             }
             .accessibilityLabel("Filtrer les clients")
             .accessibilityValue(directoryFilterTitle(directoryFilter))
+            .accessibilityIdentifier("salon-clients-filter-menu")
         } else {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -281,6 +286,7 @@ struct SalonSpace: View {
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(selected ? .isSelected : [])
+                        .accessibilityIdentifier("salon-clients-filter-\(option.rawValue)")
                     }
                 }
             }
@@ -931,6 +937,7 @@ struct SalonBooking: View {
                                 bookingRow("Client", symbol: "person", detail: chosenClient?.name ?? "Choisir un client",
                                     extra: chosenClient.flatMap { $0.phone.isEmpty ? nil : $0.phone }, showsChevron: true)
                             }
+                            .accessibilityIdentifier("salon-booking-client")
                             Divider()
                             Menu {
                                 Picker("Prestation", selection: $item) {
@@ -1310,6 +1317,7 @@ private struct SalonProfile: View {
             if !editing && !textSize.isAccessibilitySize {
                 COVIButton("Nouveau rendez-vous", systemImage: "plus", action: onNewBooking)
                     .accessibilityHint("Pour \(client.name)")
+                    .accessibilityIdentifier("salon-profile-new-appointment")
                     .padding(.horizontal, 18).padding(.vertical, 10)
                     .background(COVITheme.cream)
             }
@@ -1323,6 +1331,7 @@ private struct SalonProfile: View {
                 Button("Nouveau rendez-vous", systemImage: "plus", action: onNewBooking)
                     .labelStyle(.iconOnly)
                     .accessibilityHint("Pour \(client.name)")
+                    .accessibilityIdentifier("salon-profile-new-appointment")
             }
             Button(editing ? "Annuler" : "Modifier") {
                 if !editing {
