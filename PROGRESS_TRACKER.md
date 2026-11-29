@@ -2098,6 +2098,17 @@ doit rester inchangé.
 - Preuve visuelle : artefact [`15310601847`](https://github.com/yarobkl/COVI/actions/runs/46259824741/artifacts/15310601847), 41 384 834 octets, empreinte `sha256:90eefa0529aed52d0c6f095ab43aac6cc9da0880a09562328b9715ee2d5964c5`.
 - Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
 
+## Passage natif lot 3 — Caisse et Catalogue Salon (29 novembre 2026)
+
+- Reprise au dernier commit distant vert `ba37fac`, sans modifier le backend, la signature, CloudKit Production ou TestFlight.
+- Commit `a9a768d` : ajout de contrats d’accessibilité stables et de `SalonCheckoutInteractionTests.swift`. Le premier run a confirmé que les parcours atteignaient les bons écrans mais a révélé que la monnaie et le stock physique étaient rendus comme valeurs SwiftUI combinées, impossibles à cibler séparément par XCUITest.
+- Correctif final `dd878d6` : la monnaie à rendre et le stock physique disposent d’identifiants, libellés et valeurs accessibles. Le test n’a pas été affaibli ; ces informations sont désormais exposées proprement à VoiceOver et à l’automatisation.
+- Deux parcours réels sont couverts : ticket Mireille avec prestation et produit → confirmation espèces → mutation SwiftData et reçu ; Catalogue → filtre Produits → recherche Karité → ouverture de la fiche Sérum avec stock physique.
+- GitHub Actions [`46268344615`](https://github.com/yarobkl/COVI/actions/runs/46268344615) entièrement vert : build-for-testing, 168 XCTest (0 échec), build Release simulateur, 15 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- Les captures `salon-checkout.png`, `salon-catalog.png` et leurs variantes XXXL ont été contrôlées après le build. Elles conservent la structure de `6155DBBE` : ticket avec durée, produit, paiement, total, monnaie et action fixe ; catalogue avec segments, recherche, durées, tarifs et navigation. En XXXL, le contenu nécessite un défilement et l’encaissement reste fixe. Cette vérification ne couvre pas VoiceOver ni le toucher sur iPhone physique.
+- Preuve visuelle : artefact [`15313378141`](https://github.com/yarobkl/COVI/actions/runs/46268344615/artifacts/15313378141), 41 369 211 octets, empreinte `sha256:142a84b93138651eecdb8155961107a0b149c40318dc56d0a9231fa82ed6043d`.
+- Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
