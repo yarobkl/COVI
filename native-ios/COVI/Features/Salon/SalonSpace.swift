@@ -2,6 +2,11 @@ import SwiftUI
 import SwiftData
 import Combine
 
+private struct SalonBookingRequest: Identifiable {
+    let id = UUID()
+    let clientID: UUID?
+}
+
 struct SalonSpace: View {
     let shop: Establishment
     let tab: BusinessTab
@@ -24,8 +29,7 @@ struct SalonSpace: View {
     @State private var filter: String?
     @State private var showsAgendaGrid = false
     @State private var choosingAgendaDate = false
-    @State private var booking = false
-    @State private var bookingClientID: UUID?
+    @State private var bookingRequest: SalonBookingRequest?
     @State private var newClient = ""
     @State private var addingClient = false
     @State private var clientSearch = ""
@@ -91,8 +95,7 @@ struct SalonSpace: View {
         .toolbar {
             if tab == .today {
                 Button {
-                    bookingClientID = nil
-                    booking = true
+                    bookingRequest = SalonBookingRequest(clientID: nil)
                 } label: {
                     Label("RDV", systemImage: "plus").labelStyle(.titleAndIcon)
                 }
@@ -130,8 +133,7 @@ struct SalonSpace: View {
                     history: sales.filter { $0.client == id && $0.service },
                     absenceCount: visits.filter { $0.client == id && $0.isMissed }.count,
                     currency: shop.currencyCode) {
-                        bookingClientID = id
-                        booking = true
+                        bookingRequest = SalonBookingRequest(clientID: id)
                     }
             }
         }
@@ -159,15 +161,17 @@ struct SalonSpace: View {
         }
 #if DEBUG && targetEnvironment(simulator)
         .task {
-            if tab == .agenda, diagnostics?.salonBooking != nil { booking = true }
+            if tab == .agenda, diagnostics?.salonBooking != nil {
+                bookingRequest = SalonBookingRequest(clientID: nil)
+            }
             if tab == .agenda, diagnostics?.scenario == .salonAgendaGrid { showsAgendaGrid = true }
             if tab == .clients, diagnostics?.scenario == .salonClientsUpcoming { directoryFilter = .upcoming }
             if tab == .clients, diagnostics?.scenario == .salonClientsAbsences { directoryFilter = .absences }
             if tab == .clients, let id = diagnostics?.salonProfileID { clientProfileID = id }
         }
 #endif
-        .sheet(isPresented: $booking) {
-            bookingSheet.presentationDragIndicator(.visible)
+        .sheet(item: $bookingRequest) { request in
+            bookingSheet(clientID: request.clientID).presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $choosingAgendaDate) {
             NavigationStack {
@@ -361,7 +365,7 @@ struct SalonSpace: View {
             .background(COVITheme.champagne, in: Capsule())
     }
 
-    @ViewBuilder private var bookingSheet: some View {
+    @ViewBuilder private func bookingSheet(clientID: UUID?) -> some View {
 #if DEBUG && targetEnvironment(simulator)
         if let diagnostics, let sample = diagnostics.salonBooking {
             SalonBooking(shop: shop.id, actor: actor, currency: shop.currencyCode,
@@ -370,19 +374,19 @@ struct SalonSpace: View {
                 initialItem: sample.serviceID)
                 .task { await diagnostics.signalAfterPresentation() }
         } else {
-            liveBooking
+            liveBooking(clientID: clientID)
         }
 #else
-        liveBooking
+        liveBooking(clientID: clientID)
 #endif
     }
 
-    private var liveBooking: some View {
+    private func liveBooking(clientID: UUID?) -> some View {
         SalonBooking(shop: shop.id, actor: actor, currency: shop.currencyCode,
             clients: clients, menu: menu, team: activeTeam, visits: visits,
             day: tab == .agenda ? agendaBookingDate : .now,
             personID: showsAgendaGrid ? selectedStylist?.id : nil,
-            initialClient: bookingClientID)
+            initialClient: clientID)
     }
 
     private var agendaBookingDate: Date {
@@ -391,8 +395,7 @@ struct SalonSpace: View {
     }
 
     private func startAgendaBooking() {
-        bookingClientID = nil
-        booking = true
+        bookingRequest = SalonBookingRequest(clientID: nil)
     }
 
     @ViewBuilder private var todaySections: some View {
