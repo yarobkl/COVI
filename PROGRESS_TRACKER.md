@@ -497,6 +497,35 @@ et inspectée. Le build technique 1.0.13 (10051) reste distinct de COVI 2.0.
   simulateur. La note reste **18/20** : la cloche illustrée, VoiceOver et
   l'essai sur iPhone physique restent nécessaires avant de déclarer l'écran
   entièrement terminé.
+- Sur `f90c4fd`, l'en-tête commun porte maintenant la cloche du concept.
+  Ce n'est pas un bouton décoratif : sa feuille « Alertes » est calculée
+  uniquement à partir de l'établissement actif. Elle signale les stocks
+  Boutique faibles ou invalides, les tickets Restaurant prêts ou reçus depuis
+  au moins dix minutes, les visites Salon échues encore ouvertes et les
+  conflits de synchronisation. Aucun chiffre de maquette ni aucune donnée d'un
+  autre établissement ne sont injectés. Trois tests unitaires couvrent
+  l'isolation et les règles des trois métiers.
+- Le premier lancement [46211233098](https://github.com/yarobkl/COVI/actions/runs/46211233098)
+  a révélé un `switch` diagnostic non exhaustif après l'ajout du scénario
+  `shop-alerts` ; il n'est pas retenu comme preuve. Le correctif a été compilé
+  sur le [lancement final 46211387435](https://github.com/yarobkl/COVI/actions/runs/46211387435) :
+  Debug et Release, **168 XCTest, 5 XCUITest standards et 1 XCUITest XXXL,
+  sans échec**. Le parcours Cuisine touche la cloche, vérifie « 2 alertes »,
+  « 1 ticket prêt » et « 1 ticket en attente », ferme la feuille puis poursuit
+  les actions Cuisine.
+- L'[artefact iPhone](https://github.com/yarobkl/COVI/actions/runs/46211387435/artifacts/15290207439)
+  a été téléchargé. Son SHA-256
+  `a590e531059f548772ff29430ac9642c6002dca912fc742382cf97cf74cc348f`
+  correspond au digest GitHub. Les captures de l'en-tête, de la feuille
+  Alertes et de Cuisine ont été comparées au concept `38512445…`. La cloche,
+  le badge Restaurant et la feuille standard sont visibles ; la feuille XXXL
+  conserve le titre, l'action Fermer, l'icône et le texte sans troncature. La
+  Cuisine conserve ses trois cartes et leurs actions au-dessus de la barre
+  basse. « Maison Kaboum » est toutefois abrégé à la taille standard lorsque
+  le statut complet et la cloche partagent la rangée. La note Cuisine reste
+  donc **18/20**. VoiceOver, le toucher sur iPhone physique et d'éventuelles
+  notifications distantes ne sont pas prouvés ; aucun build TestFlight n'est
+  présenté comme la refonte.
 - Le panneau Incident de la planche prévoit un motif obligatoire et
   un remboursement par ligne avec plafond journalier. Le contrat
   produit prévoit des remboursements tracés. Le code gère actuellement
