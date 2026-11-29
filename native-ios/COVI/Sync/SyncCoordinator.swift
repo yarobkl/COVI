@@ -124,6 +124,7 @@ struct ShopSyncStatus: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     @Environment(\.dynamicTypeSize) private var textSize
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var status = "Synchronisation en attente"
     @State private var showingStatus = false
 
@@ -142,7 +143,7 @@ struct ShopSyncStatus: View {
 
     var body: some View {
         Group {
-            if textSize.isAccessibilitySize {
+            if textSize.isAccessibilitySize || horizontalSizeClass == .compact {
                 Button {
                     showingStatus = true
                 } label: {
