@@ -2087,6 +2087,17 @@ doit rester inchangé.
 - Preuve visuelle : artefact [`15306876860`](https://github.com/yarobkl/COVI/actions/runs/46250775394/artifacts/15306876860), 41 351 604 octets, empreinte `sha256:6ae6f1a7d78024b1fccf653877fd3a0c52587a0355e283a029893695c7e1cb85`.
 - Aucun TestFlight n’a été envoyé : les lots 2 à 9 et les validations physiques restent incomplets.
 
+## Passage natif lot 3 — Salon Clients (29 novembre 2026)
+
+- Reprise au dernier commit distant vert `fafe887`, sans modifier le backend, la signature, CloudKit Production ou TestFlight.
+- Le premier contrôle au commit `1597d3f` a validé la création d’un client mais a révélé que l’ouverture d’un rendez-vous depuis la fiche ne transmettait pas la cliente sélectionnée. Le contrôle suivant au commit `6c77212` a confirmé qu’il s’agissait d’un défaut fonctionnel, pas seulement d’un libellé d’accessibilité.
+- Correctif final `ea78b00` sur `feature/covi-2-native` : la demande de rendez-vous est désormais un état atomique associant la présentation de la feuille et l’identifiant client. Le tableau de bord et l’agenda conservent leur ouverture sans client, tandis que la fiche transmet la cliente choisie sans course d’état SwiftUI.
+- `SalonClientsInteractionTests.swift` couvre deux parcours réels : filtre Absences → fiche Mireille → nouveau rendez-vous avec Mireille présélectionnée ; création d’Ariane M. → compteur du répertoire mis à jour → ouverture de sa fiche.
+- GitHub Actions [`46259824741`](https://github.com/yarobkl/COVI/actions/runs/46259824741) entièrement vert : build-for-testing, 168 XCTest (0 échec), build Release simulateur, 13 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- Les captures `salon-clients.png`, `salon-clients-absences.png` et `salon-profile.png` ont été contrôlées après le build. Elles conservent la structure de `C0053217` : recherche et filtres, cartes avec visites/absences, fiche avec statistiques, notes techniques, historique et action de rendez-vous. Cette vérification ne couvre pas VoiceOver ni le toucher sur iPhone physique.
+- Preuve visuelle : artefact [`15310601847`](https://github.com/yarobkl/COVI/actions/runs/46259824741/artifacts/15310601847), 41 384 834 octets, empreinte `sha256:90eefa0529aed52d0c6f095ab43aac6cc9da0880a09562328b9715ee2d5964c5`.
+- Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
