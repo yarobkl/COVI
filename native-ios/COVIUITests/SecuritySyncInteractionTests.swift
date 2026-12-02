@@ -49,7 +49,7 @@ final class SecuritySyncInteractionTests: XCTestCase {
 
         assertRow("sync-row-shop.v1-pending", contains: ["Nom de l’établissement modifié", "En attente"], in: app)
         assertRow("sync-row-shop.v1-syncing", contains: ["Remboursement enregistré", "En cours"], in: app)
-        assertRow("sync-row-shop.v1-conflict", contains: ["Remboursement enregistré", "Conflit"], in: app)
+        assertRow("sync-row-shop.v1-conflict", contains: ["Remboursement enregistré", "À vérifier"], in: app)
         assertRow("sync-row-shop.v1-synced", contains: ["Nom de l’établissement modifié", "Confirmée"], in: app)
         assertRow("sync-row-business.v1-pending", contains: ["Ajustement de stock", "Journal local"], in: app)
     }
