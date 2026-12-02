@@ -217,7 +217,7 @@ struct DynamicTabView: View {
                      .restaurantFloorCheckoutSheet, .restaurantFloorOrderStart: selected = .tables
                 case .restaurantKitchen, .restaurantKitchenReady: selected = .kitchen
                 case .salonCheckout: selected = .checkout
-                case .salonReport, .salonReportAbsences, .salonMore, .salonSettings, .restaurantReport, .restaurantTeam, .restaurantMenu, .restaurantDrinks, .syncCentre: selected = .more
+                case .salonReport, .salonReportAbsences, .salonMore, .salonSettings, .restaurantReport, .restaurantTeam, .restaurantTeamPIN, .restaurantMenu, .restaurantDrinks, .syncCentre: selected = .more
                 case .salonToday: selected = .today
                 case .salonClients, .salonClientsUpcoming, .salonClientsAbsences, .salonProfile: selected = .clients
                 case .salonAgenda, .salonAgendaGrid, .salonBooking, .salonBookingConflict: selected = .agenda
