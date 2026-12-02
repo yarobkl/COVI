@@ -2179,6 +2179,12 @@ doit rester inchangé.
 - Le backend Supabase d’invitations demeure séparé et testé côté serveur. L’app native ne dispose pas encore d’une session Supabase exploitable pour appeler cette autorité : aucune invitation distante, révocation distante ou synchronisation multi-appareils n’est donc présentée comme livrée.
 - Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
 
+
+- Le commit `79fc6f5` adapte l’écran « Codes PIN » aux tailles d’accessibilité sans plafonner Dynamic Type et ajoute un parcours XXXL dédié. Sa tentative GitHub Actions [`46918994730`](https://github.com/yarobkl/COVI/actions/runs/46918994730) reste en file d’attente sans job alloué : le correctif n’est donc pas encore présenté comme vérifié.
+- Le commit `d8984c6` poursuit le lot 3 sur Stock boissons : identifiants d’accessibilité stables, test standard de réassort réel (Eau Mayo 2 → 7 unités) et test XXXL couvrant défilement, casse/perte, sélection, quantité et activation de l’enregistrement. La matrice attend désormais 26 XCUITest standard et 4 XCUITest XXXL, mais GitHub Actions n’a pas encore créé de run pour cette tête au moment du contrôle ; ces nombres sont des attentes, pas des résultats.
+- Aucun envoi TestFlight, aucune modification Supabase hébergée, CloudKit Production ou signature n’a été effectué pendant ce passage. Les lots 2 à 9 restent incomplets.
+
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
