@@ -2155,6 +2155,18 @@ doit rester inchangé.
 - Les comparaisons visuelles antérieures de `17327825` restent applicables : le passage ne modifie ni disposition, ni couleur, ni contenu affiché hors données de test ; il ajoute le contrat d’accessibilité et la preuve de mutation réelle. Les champs adresse, pays, téléphone, GPS et photos de la référence, VoiceOver et le toucher sur appareil physique restent incomplets. L’écran n’est pas déclaré conforme à 100 %.
 - Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
 
+## Passage natif lots 2–3 — PIN caissier et journal de synchronisation (2 décembre 2026)
+
+- Reprise au dernier commit distant vert `c7774b5`, sans modifier le backend, CloudKit Production, la signature ou TestFlight.
+- Le commit `c64f3ab` ajoute des identifiants d’accessibilité ciblés et deux parcours XCUITest sur les vues natives réelles. Le premier run [`46835551112`](https://github.com/yarobkl/COVI/actions/runs/46835551112) a prouvé tout le flux PIN et a signalé une attente de test incorrecte : l’interface expose volontairement « À vérifier » pour un conflit, pas « Conflit ». Le commit final `1ec5aad` réaligne l’assertion sur le libellé produit sans modifier la fonctionnalité ni réduire les contrôles.
+- Le parcours PIN démarre avec deux chiffres, saisit un mauvais code, vérifie « Code PIN incorrect. » et la remise à zéro, puis saisit `1234` et confirme l’ouverture réelle de Vendre et du Catalogue pour Marc.
+- Le parcours Synchronisation confirme le mode hors ligne, un seul transfert iCloud en attente, l’impossibilité pour un compte local de lancer la synchronisation propriétaire, exactement cinq événements du commerce actif et les états En attente, En cours, À vérifier, Confirmée et Journal local. L’événement injecté pour un autre établissement est explicitement exclu.
+- GitHub Actions [`46837431779`](https://github.com/yarobkl/COVI/actions/runs/46837431779) est entièrement vert : compilation des tests, **168 XCTest sans échec**, compilation Release simulateur, **24 XCUITest standard sans échec**, **2 XCUITest XXXL sans échec**, captures iPhone et captures Salon iPad.
+- Preuve visuelle : artefact [`15584627467`](https://github.com/yarobkl/COVI/actions/runs/46837431779/artifacts/15584627467), 41 342 722 octets, empreinte `sha256:3fbe64a058b62e48f489f32eee1b7c34d12850b0dc20cf3e3e647daef3c3c447`.
+- Les captures finales `cashier-pin.png`, `cashier-pin-accessibility-xxxl.png`, `sync-centre.png` et `sync-centre-accessibility-xxxl.png` ont été rouvertes et comparées par leur contenu à `13FF89C0`. La vue standard conserve l’identité COVI, le commerce, le collaborateur, le clavier natif et ses quatre indicateurs ; le centre conserve le titre, le résumé hors ligne, le compteur, l’action iCloud désactivée et les cinq lignes multistatut. En XXXL, les textes restent lisibles mais la totalité du clavier ou du journal requiert un défilement. Évaluation provisoire : fidélité 3/4, cohérence visuelle 4/4, lisibilité 3/4, interactions 4/4, accessibilité 3/4, soit **17/20**.
+- L’écran n’est pas déclaré conforme à 100 % : le sélecteur de collaborateurs, VoiceOver, le toucher sur iPhone physique et la synchronisation CloudKit entre deux vrais appareils restent non vérifiés.
+- Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
