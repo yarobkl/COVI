@@ -17,15 +17,22 @@ final class SpacesInteractionTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Mes espaces"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["Établissements détenus (2 / 3 maximum)"].exists)
-        XCTAssertTrue(app.buttons["Studio Élégance"].exists,
+        let shared = app.buttons.matching(NSPredicate(
+            format: "label == %@",
+            "Studio Élégance, Salon · Caissier, Brazzaville · XAF"
+        )).firstMatch
+        XCTAssertTrue(shared.exists,
                       "L'accès collaborateur actif doit rester séparé des établissements détenus")
-        XCTAssertFalse(app.buttons["Ancien espace"].exists,
+        XCTAssertFalse(app.buttons.matching(NSPredicate(
+            format: "label BEGINSWITH %@", "Ancien espace"
+        )).firstMatch.exists,
                        "Un accès révoqué ne doit jamais réapparaître dans Mes espaces")
 
-        let boutique = app.buttons["covi-space-00000000-0000-4000-8000-000000000002"]
+        let boutique = app.buttons.matching(NSPredicate(
+            format: "label == %@",
+            "Maison Kongo Style, Boutique, Brazzaville · XAF"
+        )).firstMatch
         XCTAssertTrue(boutique.exists)
-        XCTAssertEqual(boutique.label, "Maison Kongo Style")
-        XCTAssertTrue((boutique.value as? String)?.contains("Boutique") == true)
         boutique.tap()
 
         XCTAssertTrue(header.waitForExistence(timeout: 8))
@@ -60,7 +67,10 @@ final class SpacesInteractionTests: XCTestCase {
 
         header.tap()
         XCTAssertTrue(app.staticTexts["Établissements détenus (3 / 3 maximum)"].waitForExistence(timeout: 8))
-        XCTAssertTrue(app.buttons["Studio Lumière"].exists)
+        XCTAssertTrue(app.buttons.matching(NSPredicate(
+            format: "label == %@",
+            "Studio Lumière, Salon, Pointe-Noire · XAF"
+        )).firstMatch.exists)
         XCTAssertFalse(app.buttons["covi-spaces-add"].exists,
                        "Le plafond de trois établissements détenus doit bloquer une quatrième création")
     }
