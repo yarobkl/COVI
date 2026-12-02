@@ -2167,6 +2167,17 @@ doit rester inchangé.
 - L’écran n’est pas déclaré conforme à 100 % : le sélecteur de collaborateurs, VoiceOver, le toucher sur iPhone physique et la synchronisation CloudKit entre deux vrais appareils restent non vérifiés.
 - Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
 
+## Passage natif lots 2–3 — Équipe Restaurant et attribution du PIN (2 décembre 2026)
+
+- Reprise au dernier commit distant vert `a6cf28e`, sans modifier Supabase hébergé, CloudKit Production, la signature ou TestFlight.
+- Le commit `b8ea24a` ajoute les contrats d’accessibilité et un parcours réel depuis « Équipe & Accès » : quatre accès actifs attendus, exclusion du membre révoqué, fiches Caissier et Cuisine, puis attribution d’un PIN à Patrick. Le run [`46864318929`](https://github.com/yarobkl/COVI/actions/runs/46864318929) a validé Debug, les 168 XCTest, Release et les captures, mais a révélé que l’ancien écran propriétaire général bloquait la boucle UI lors de l’ouverture depuis l’équipe.
+- Le changement de type de navigation seul (`ac0c426`) n’a pas corrigé le blocage. Le commit final `d39cf26` sépare un écran SwiftUI « Codes PIN et réglages » limité à l’équipe : membres actifs du commerce, sélection d’opérateur, PIN à quatre chiffres, confirmation propriétaire, vérification d’autorité et écriture dans le stockage sécurisé.
+- Le parcours final [`RestaurantTeamInteractionTests` dans le run `46871116705`](https://github.com/yarobkl/COVI/actions/runs/46871116705) passe en 36,6 secondes. Il confirme le propriétaire et trois collaborateurs actifs, l’absence du membre révoqué, les rôles et écrans autorisés d’Aline et Patrick, l’état PIN avant attribution, la confirmation propriétaire, le message « Code attribué. » et l’état PIN configuré après retour dans la fiche.
+- La matrice d’interaction de ce run passe **25 XCUITest standard sans échec** et **2 XCUITest XXXL sans échec**. Le job de diagnostic de ce run a été annulé avant exécution par la file de runners ; la compilation Debug est couverte par XCUITest et la matrice complète est relancée sur le commit de suivi avant clôture du passage.
+- Le backend Supabase d’invitations demeure séparé et testé côté serveur. L’app native ne dispose pas encore d’une session Supabase exploitable pour appeler cette autorité : aucune invitation distante, révocation distante ou synchronisation multi-appareils n’est donc présentée comme livrée.
+- La capture principale `restaurant-team.png` conserve sa comparaison visuelle antérieure. Le nouvel écran PIN ciblé n’a pas encore de capture dédiée comparable ; la fidélité visuelle de ce sous-écran reste non évaluée et aucune conformité à 100 % n’est déclarée.
+- Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
