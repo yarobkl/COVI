@@ -64,6 +64,7 @@ struct PINEntryView: View {
                         }
                     }
                     .accessibilityElement(children: .ignore)
+                    .accessibilityIdentifier("pin-progress")
                     .accessibilityLabel("PIN saisi : \(entered.count) chiffres sur 4")
 
                     if let error = pinManager.lastError {
@@ -88,6 +89,7 @@ struct PINEntryView: View {
                     }
 
                     Button("Annuler") { onCompletion(false) }
+                        .accessibilityIdentifier("pin-cancel")
                         .foregroundStyle(COVITheme.blue)
                         .font(.headline)
                         .frame(minHeight: 44)
@@ -147,6 +149,7 @@ struct PINEntryView: View {
         }
         .buttonStyle(.plain)
         .disabled(locked)
+        .accessibilityIdentifier("pin-key-\(key)")
         .accessibilityLabel(key == "delete.left" ? "Effacer le dernier chiffre" : key)
     }
 

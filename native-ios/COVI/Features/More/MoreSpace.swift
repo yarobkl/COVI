@@ -416,6 +416,7 @@ private struct COVISyncCentre: View {
                     COVIButton("Synchroniser maintenant", systemImage: "arrow.triangle.2.circlepath") {
                         Task { await syncNow() }
                     }
+                    .accessibilityIdentifier("sync-now")
                     .disabled(syncing || !canSync)
                     .opacity(syncing || !canSync ? 0.55 : 1)
                 }
@@ -479,6 +480,7 @@ private struct COVISyncCentre: View {
         .padding(14)
         .background(COVITheme.champagne, in: RoundedRectangle(cornerRadius: 14))
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("sync-summary")
     }
 
     private func row(_ event: OutboxEvent) -> some View {
@@ -502,6 +504,7 @@ private struct COVISyncCentre: View {
             statusBadge(event)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("sync-row-\(event.eventType)-\(event.state.rawValue)")
     }
 
     private func statusBadge(_ event: OutboxEvent) -> COVIBadge {
