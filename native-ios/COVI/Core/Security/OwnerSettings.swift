@@ -197,6 +197,7 @@ struct RestaurantTeamAccess: View {
     @Environment(AppSession.self) private var session
     @Query private var memberships: [Membership]
     @Query private var accounts: [Account]
+    @State private var showsPINSettings = false
 #if DEBUG && targetEnvironment(simulator)
     @Environment(\.coviSimulatorDiagnostics) private var diagnostics
 #endif
@@ -265,9 +266,8 @@ struct RestaurantTeamAccess: View {
                             }
                         }
                         if currentRole == .owner {
-                            NavigationLink {
-                                OwnerSettings(shop: shop, pinManager: pin)
-                                    .navigationTitle("Codes PIN et réglages")
+                            Button {
+                                showsPINSettings = true
                             } label: {
                                 COVICard {
                                     COVIIconRow(symbol: "lock.shield", title: "Codes PIN et réglages",
@@ -296,6 +296,10 @@ struct RestaurantTeamAccess: View {
         .background(COVIBackdrop())
         .navigationTitle("Équipe & Accès")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(isPresented: $showsPINSettings) {
+            OwnerSettings(shop: shop, pinManager: pin)
+                .navigationTitle("Codes PIN et réglages")
+        }
     }
 
     private func name(for id: UUID, fallback: String) -> String {
