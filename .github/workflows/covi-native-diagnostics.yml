@@ -25,11 +25,11 @@ jobs:
           DEVICE_ID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; data=json.load(sys.stdin); devices=[d for group in data["devices"].values() for d in group if d["isAvailable"] and "iPhone" in d["name"]]; print(devices[0]["udid"] if devices else "")')
           test -n "$DEVICE_ID"
           trap 'xcrun simctl ui "$DEVICE_ID" content_size large || true' EXIT
-          xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -skip-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests -skip-testing:COVIUITests/WelcomeAccessibilityInteractionTests -skip-testing:COVIUITests/RestaurantTeamAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
+          xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -skip-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests -skip-testing:COVIUITests/WelcomeAccessibilityInteractionTests -skip-testing:COVIUITests/RestaurantTeamAccessibilityInteractionTests -skip-testing:COVIUITests/RestaurantDrinkStockAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
           xcrun simctl boot "$DEVICE_ID" 2>/dev/null || true
           xcrun simctl bootstatus "$DEVICE_ID" -b
           xcrun simctl ui "$DEVICE_ID" content_size accessibility-extra-extra-extra-large
-          xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -only-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests -only-testing:COVIUITests/WelcomeAccessibilityInteractionTests -only-testing:COVIUITests/RestaurantTeamAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
+          xcodebuild test -project COVI.xcodeproj -scheme COVIInteraction -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE_ID" -parallel-testing-enabled NO -only-testing:COVIUITests/RestaurantKitchenAccessibilityInteractionTests -only-testing:COVIUITests/WelcomeAccessibilityInteractionTests -only-testing:COVIUITests/RestaurantTeamAccessibilityInteractionTests -only-testing:COVIUITests/RestaurantDrinkStockAccessibilityInteractionTests CODE_SIGNING_ALLOWED=NO
   diagnose:
     runs-on: macos-15
     timeout-minutes: 45

@@ -48,6 +48,7 @@ struct RestaurantDrinkStock: View {
                         operation = .loss
                     }
                     .disabled(!drinks.contains(where: { $0.stockReserved >= 0 && $0.stockOnHand > $0.stockReserved }))
+                    .accessibilityIdentifier("restaurant-drink-loss")
                     .padding(.top, 8)
                 }
             }
@@ -61,6 +62,7 @@ struct RestaurantDrinkStock: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Réassort") { operation = .restock }
+                    .accessibilityIdentifier("restaurant-drink-restock")
                     .buttonStyle(.borderedProminent)
                     .tint(COVITheme.navy)
                     .disabled(drinks.isEmpty)
@@ -119,6 +121,7 @@ struct RestaurantDrinkStock: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("restaurant-drink-row-\(drink.title)")
     }
 }
 
@@ -150,8 +153,10 @@ private struct RestaurantDrinkAdjustment: View {
                     Text(drink.title).tag(Optional(drink.id))
                 }
             }
+            .accessibilityIdentifier("restaurant-drink-selection")
             TextField("Quantité", text: $quantity)
                 .keyboardType(.numberPad)
+                .accessibilityIdentifier("restaurant-drink-quantity")
             if let selected, operation == .loss {
                 LabeledContent("Disponible", value: String(selected.stockOnHand - selected.stockReserved))
             }
@@ -179,6 +184,7 @@ private struct RestaurantDrinkAdjustment: View {
                     }
                 }
                 .disabled(saved || selected == nil || units <= 0)
+                .accessibilityIdentifier("restaurant-drink-save")
             }
         }
     }
