@@ -2143,6 +2143,18 @@ doit rester inchangé.
 - La capture `boutique-home-accessibility-xxxl.png` conserve le titre, le raccourci, la carte de synthèse et la barre native sans chevauchement. À cette taille, la suite du contenu demande un défilement. Évaluation provisoire : fidélité 3/4, cohérence visuelle 4/4, lisibilité 3/4, interactions 4/4 et accessibilité 3/4, soit 17/20. L’écran n’est pas déclaré conforme à 100 % ; VoiceOver, les photos du commerçant et le toucher sur iPhone physique restent non vérifiés.
 - Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
 
+
+## Passage natif lots 2–3 — Mes espaces et création d’établissement (2 décembre 2026)
+
+- Reprise au dernier commit distant vert `f4e8edd`, sans modifier le backend, CloudKit Production, la signature ou TestFlight.
+- Le commit `39d0cb9` ajoute un scénario DEBUG entièrement isolé, des contrats d’accessibilité et `SpacesInteractionTests.swift`. Le parcours utilise la vraie `RootView`, la vraie feuille `COVISpaces`, les vraies règles d’accès et la transaction SwiftData de création.
+- Le premier contrôle a détecté un `switch` DEBUG non exhaustif après l’ajout du scénario ; `8f10dce` l’a corrigé sans modifier la Release. Le contrôle suivant a montré que SwiftUI publie les cartes comme libellés accessibles combinés (nom, activité, rôle, ville et devise), et non sous l’identifiant du conteneur. Le commit final `7672ca3` vérifie ce contrat réellement exposé sans affaiblir les assertions.
+- Le test bascule de « Le Brazza Grill » vers « Maison Kongo Style », conserve séparément « Studio Élégance » comme accès collaborateur, vérifie que « Ancien espace » révoqué est absent, crée réellement « Studio Lumière » à Pointe-Noire comme troisième établissement détenu puis confirme que l’ajout d’un quatrième disparaît.
+- GitHub Actions [`46826104068`](https://github.com/yarobkl/COVI/actions/runs/46826104068) est entièrement vert : compilation des tests, 168 XCTest (0 échec), compilation Release simulateur, 22 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec), captures iPhone et captures Salon iPad.
+- Preuve générée : artefact [`15580180734`](https://github.com/yarobkl/COVI/actions/runs/46826104068/artifacts/15580180734), 41 333 306 octets, empreinte `sha256:53208bba4a7a75481ca9b68bb39a57a2883296a6a765943f0777858c964abfa4`.
+- Les comparaisons visuelles antérieures de `17327825` restent applicables : le passage ne modifie ni disposition, ni couleur, ni contenu affiché hors données de test ; il ajoute le contrat d’accessibilité et la preuve de mutation réelle. Les champs adresse, pays, téléphone, GPS et photos de la référence, VoiceOver et le toucher sur appareil physique restent incomplets. L’écran n’est pas déclaré conforme à 100 %.
+- Aucun TestFlight n’a été envoyé : les lots 2 à 9 restent incomplets et les contrôles de livraison demeurent actifs.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
