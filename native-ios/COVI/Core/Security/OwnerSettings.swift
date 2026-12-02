@@ -190,6 +190,128 @@ struct OwnerSettings: View {
 }
 
 @MainActor
+private struct TeamPINSettings: View {
+    let shop: Establishment
+    let pinManager: PINManager
+    @Environment(AppSession.self) private var session
+    @Query private var members: [Membership]
+    @Query private var accounts: [Account]
+    @State private var operatorID: UUID?
+    @State private var pin = ""
+    @State private var pendingAssignment = false
+    @State private var message = ""
+
+    init(shop: Establishment, pinManager: PINManager) {
+        self.shop = shop
+        self.pinManager = pinManager
+        let shopID = shop.id
+        _members = Query(filter: #Predicate<Membership> { $0.establishmentID == shopID })
+    }
+
+    private var selectableMembers: [Membership] {
+        members.filter { $0.active && $0.accountID != shop.ownerID }
+            .sorted {
+                name(for: $0.accountID).localizedStandardCompare(name(for: $1.accountID)) == .orderedAscending
+            }
+    }
+
+    private var canAssign: Bool {
+        operatorID != nil && pin.utf8.count == 4 &&
+        pin.utf8.allSatisfy { (48...57).contains($0) }
+    }
+
+    var body: some View {
+        Form {
+            Section("Sécurité de caisse") {
+                Text("Attribuez un code personnel à un membre actif. Le code est conservé dans le stockage sécurisé de cet iPhone.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Picker("Opérateur", selection: $operatorID) {
+                    Text("Choisir").tag(nil as UUID?)
+                    Text("Propriétaire").tag(Optional(shop.ownerID))
+                    ForEach(selectableMembers) { member in
+                        Text(name(for: member.accountID)).tag(Optional(member.accountID))
+                    }
+                }
+                .accessibilityIdentifier("team-pin-operator")
+                SecureField("Nouveau PIN de caisse", text: $pin)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("team-pin-value")
+                Button("Attribuer le code") { pendingAssignment = true }
+                    .accessibilityIdentifier("team-pin-assign")
+                    .disabled(!canAssign)
+            }
+            if !message.isEmpty {
+                Section { Text(message).foregroundStyle(message == "Code attribué." ? .green : .red) }
+            }
+        }
+        .navigationTitle("Codes PIN et réglages")
+        .navigationBarTitleDisplayMode(.inline)
+        .scrollContentBackground(.hidden)
+        .background(COVITheme.cream)
+        .sheet(isPresented: $pendingAssignment) {
+            confirmation
+        }
+    }
+
+    @ViewBuilder private var confirmation: some View {
+        if let configured = try? pinManager.isPINConfigured(for: .master(ownerID: shop.ownerID)),
+           configured {
+            PINEntryView(pinManager: pinManager, scope: .master(ownerID: shop.ownerID)) { success in
+                if success { assign() }
+                pendingAssignment = false
+            }
+        } else if (try? pinManager.isPINConfigured(for: .master(ownerID: shop.ownerID))) == false {
+            VStack(spacing: 20) {
+                Image(systemName: "checkmark.shield")
+                    .font(.largeTitle)
+                    .foregroundStyle(COVITheme.navy)
+                Text("Confirmer l’attribution").font(.title3.bold())
+                Text("Un code de caisse sera attribué à l’opérateur sélectionné sur cet iPhone.")
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(.secondary)
+                Button("Confirmer") {
+                    assign()
+                    pendingAssignment = false
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("owner-command-confirm")
+                Button("Annuler", role: .cancel) { pendingAssignment = false }
+            }
+            .padding(24)
+            .presentationDetents([.medium])
+        } else {
+            ContentUnavailableView("Stockage sécurisé inaccessible", systemImage: "lock.slash",
+                description: Text("L’opération ne peut pas être autorisée."))
+        }
+    }
+
+    private func name(for id: UUID) -> String {
+        if session.accountID == id, !session.displayName.isEmpty { return session.displayName }
+        return accounts.first { $0.id == id && !$0.fullName.isEmpty }?.fullName ?? "Collaborateur"
+    }
+
+    private func assign() {
+        guard session.accountID == shop.ownerID, !shop.archived, let operatorID,
+              operatorID == shop.ownerID || members.contains(where: {
+                  $0.active && $0.establishmentID == shop.id && $0.accountID == operatorID
+              }) else {
+            message = "Attribution non autorisée."
+            pin = ""
+            return
+        }
+        do {
+            try pinManager.configureCashierPIN(pin, for: operatorID, shopID: shop.id)
+            message = "Code attribué."
+            HapticService.confirm()
+        } catch {
+            message = error.localizedDescription
+        }
+        pin = ""
+    }
+}
+
+@MainActor
 struct RestaurantTeamAccess: View {
     let shop: Establishment
     let actor: UUID
@@ -297,8 +419,7 @@ struct RestaurantTeamAccess: View {
         .navigationTitle("Équipe & Accès")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $showsPINSettings) {
-            OwnerSettings(shop: shop, pinManager: pin)
-                .navigationTitle("Codes PIN et réglages")
+            TeamPINSettings(shop: shop, pinManager: pin)
         }
     }
 
