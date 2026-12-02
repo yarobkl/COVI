@@ -2131,6 +2131,18 @@ doit rester inchangé.
 - La vue « Demandes en ligne » de `57D4B495` n’est pas présentée comme achevée : le contrat `COVI_2_PRODUCT_SPEC.md` réserve l’unique exception web immédiate au menu/commande Restaurant et reporte le web Salon. Aucun faux backend ni demande publique simulée n’a été ajouté ; une décision de périmètre explicite est nécessaire avant cette autorité Salon.
 - Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
 
+
+## Passage natif lot 3 — Accueil Boutique et parcours réels (2 décembre 2026)
+
+- Reprise au dernier commit distant vert `42290e2`, sans modifier le backend, la signature, CloudKit Production ou TestFlight.
+- Le commit `0940a19` ajoute des contrats d’accessibilité stables et deux parcours dans `BoutiqueHomeInteractionTests.swift` : raccourci panier vers le vrai espace Vendre ; contrôle du résumé issu des ventes enregistrées puis ouverture des routes État des stocks, Arrivages et Reçu.
+- Le premier run `46303756465` a révélé une seule dépendance d’ordre dans la sélection du reçu : les montants étaient corrects mais la première ligne accessible n’était pas garantie. Le correctif final `d767bd6` exige exactement deux reçus et ouvre l’un d’eux, tandis que les assertions séparées conservent les valeurs métier 53 500 FCFA, 2 ventes, 35 000 FCFA en espèces et 18 500 FCFA en mobile. La preuve n’a pas été affaiblie.
+- GitHub Actions [`46305143041`](https://github.com/yarobkl/COVI/actions/runs/46305143041) est entièrement vert : compilation des tests, 168 XCTest (0 échec), compilation Release simulateur, 21 XCUITest standard (0 échec), 2 XCUITest XXXL (0 échec) et captures iPhone.
+- Preuve visuelle : artefact [`15327859766`](https://github.com/yarobkl/COVI/actions/runs/46305143041/artifacts/15327859766), 41 342 505 octets, empreinte `sha256:269d94e050fd026c28bdf6161f752f0d822d59b22d5dc90c24537961f5589950`.
+- La capture standard `boutique-home.png` a été rouverte et comparée par son contenu à `9BF220F7` : palette crème/bleu nuit, titre Accueil, raccourci panier, synthèse des ventes, stock faible, arrivages, deux ventes récentes et barre native avec Accueil sélectionné. Les montants affichés correspondent aux données contrôlées par XCUITest.
+- La capture `boutique-home-accessibility-xxxl.png` conserve le titre, le raccourci, la carte de synthèse et la barre native sans chevauchement. À cette taille, la suite du contenu demande un défilement. Évaluation provisoire : fidélité 3/4, cohérence visuelle 4/4, lisibilité 3/4, interactions 4/4 et accessibilité 3/4, soit 17/20. L’écran n’est pas déclaré conforme à 100 % ; VoiceOver, les photos du commerçant et le toucher sur iPhone physique restent non vérifiés.
+- Aucun TestFlight n’a été envoyé : le lot 3 et l’ensemble des lots 2 à 9 restent incomplets tant que toutes leurs preuves et validations requises ne sont pas réunies.
+
 ## Limites bloquantes
 
 - Une connexion Apple et un compte iCloud ne prouvent **pas** à eux seuls la synchronisation complète :
