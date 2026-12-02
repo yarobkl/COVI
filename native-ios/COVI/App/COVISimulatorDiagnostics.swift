@@ -14,6 +14,7 @@ final class COVISimulatorDiagnostics {
     enum Scenario: String {
         case welcome
         case spaces
+        case spacesInteraction = "spaces-interaction"
         case shopHeader = "shop-header"
         case shopAlerts = "shop-alerts"
         case establishmentSetup = "establishment-setup"
@@ -150,7 +151,8 @@ final class COVISimulatorDiagnostics {
         session = simulatorSession
         pin = PINManager(keychain: storage)
         if scenario.showsShopHeader ||
-            [.salonMore, .salonSettings, .restaurantTeam, .establishmentSetup, .cashierPIN, .syncCentre].contains(scenario) {
+            [.spacesInteraction, .salonMore, .salonSettings, .restaurantTeam,
+             .establishmentSetup, .cashierPIN, .syncCentre].contains(scenario) {
             try simulatorSession.createLocalAccount(name: scenario == .cashierPIN ? "Marc" : "Camille Démo")
             guard let accountID = simulatorSession.accountID else { throw Failure.invalidScenario }
             owner = accountID
@@ -204,7 +206,7 @@ final class COVISimulatorDiagnostics {
             try seedSyncCentre()
             return
         }
-        if scenario == .spaces {
+        if scenario == .spaces || scenario == .spacesInteraction {
             basket = [:]
             due = 0
             try seedSpaces()
@@ -832,7 +834,8 @@ struct COVISimulatorDiagnosticView: View {
     var body: some View {
         Group {
             if fixture.scenario.showsShopHeader ||
-                [.welcome, .establishmentSetup, .accountLogin, .accountRegistration].contains(fixture.scenario) {
+                [.welcome, .spacesInteraction, .establishmentSetup,
+                 .accountLogin, .accountRegistration].contains(fixture.scenario) {
                 // RootView utilise une session mémoire, anonyme ou locale selon le scénario.
                 RootView(pinManager: fixture.pin)
             } else if fixture.scenario == .spaces {

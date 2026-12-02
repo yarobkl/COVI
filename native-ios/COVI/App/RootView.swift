@@ -238,6 +238,7 @@ struct COVISpaces: View {
         let canAdd = EstablishmentPolicy.canCreate(owner: account, in: establishments)
         let addButton = COVIButton("Ajouter un établissement\n\(remaining == 1 ? "1 place restante" : "\(remaining) places restantes")",
                                    systemImage: "plus", role: .secondary, action: onAdd)
+            .accessibilityIdentifier("covi-spaces-add")
 
         NavigationStack {
             ScrollView {
@@ -323,6 +324,7 @@ struct COVISpaces: View {
         }
         let layout = textSize.isAccessibilitySize ?
             AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        let accessRole = roleLabel.isEmpty ? activity : "\(activity) · \(roleLabel)"
         return Button { onSelect(shop.id) } label: {
             COVICard {
                 layout {
@@ -353,6 +355,10 @@ struct COVISpaces: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityIdentifier("covi-space-\(shop.id.uuidString)")
+        .accessibilityLabel(shop.name)
+        .accessibilityValue("\(accessRole) · \(shop.city) · \(shop.currencyCode)")
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
@@ -508,6 +514,7 @@ private struct EstablishmentSetup: View {
     var body: some View {
         let disabled = saved || clean(name).isEmpty || clean(city).isEmpty
         let createButton = COVIButton("Créer mon espace") { create() }
+            .accessibilityIdentifier("establishment-create")
             .disabled(disabled)
             .opacity(disabled ? 0.55 : 1)
         let activities = textSize.isAccessibilitySize ?
@@ -582,11 +589,13 @@ private struct EstablishmentSetup: View {
                 detailRow("Nom de l’établissement", symbol: "storefront") {
                     TextField("Nom de l’établissement", text: $name, prompt: Text("Ex. Maison Kongo Style"))
                         .textContentType(.organizationName)
+                        .accessibilityIdentifier("establishment-name")
                 }
                 Divider()
                 detailRow("Ville", symbol: "mappin.and.ellipse") {
                     TextField("Ville", text: $city, prompt: Text("Ex. Brazzaville"))
                         .textContentType(.addressCity)
+                        .accessibilityIdentifier("establishment-city")
                 }
                 Divider()
                 detailRow("Devise", symbol: "banknote") {
@@ -661,6 +670,7 @@ private struct EstablishmentSetup: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("establishment-kind-\(candidate.rawValue)")
         .accessibilityAddTraits(kind == candidate ? .isSelected : [])
     }
 
