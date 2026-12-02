@@ -49,6 +49,7 @@ final class COVISimulatorDiagnostics {
         case restaurantPaidTable = "restaurant-paid-table"
         case restaurantDrinks = "restaurant-drinks"
         case restaurantTeam = "restaurant-team"
+        case restaurantTeamPIN = "restaurant-team-pin"
         case salonCatalog = "salon-catalog"
         case salonReport = "salon-report"
         case salonReportAbsences = "salon-report-absences"
@@ -151,7 +152,7 @@ final class COVISimulatorDiagnostics {
         session = simulatorSession
         pin = PINManager(keychain: storage)
         if scenario.showsShopHeader ||
-            [.spacesInteraction, .salonMore, .salonSettings, .restaurantTeam,
+            [.spacesInteraction, .salonMore, .salonSettings, .restaurantTeam, .restaurantTeamPIN,
              .establishmentSetup, .cashierPIN, .syncCentre].contains(scenario) {
             try simulatorSession.createLocalAccount(name: scenario == .cashierPIN ? "Marc" : "Camille Démo")
             guard let accountID = simulatorSession.accountID else { throw Failure.invalidScenario }
@@ -166,7 +167,7 @@ final class COVISimulatorDiagnostics {
              .restaurantFloorZoom, .restaurantFloorGuests, .restaurantFloorCheckout, .restaurantFloorCheckoutSheet,
              .restaurantFloorOrderStart,
              .restaurantTable, .restaurantOrder, .restaurantOrderDrinks, .restaurantReport, .restaurantIncident,
-             .restaurantTeam, .restaurantKitchen, .restaurantKitchenReady, .restaurantMenu,
+             .restaurantTeam, .restaurantTeamPIN, .restaurantKitchen, .restaurantKitchenReady, .restaurantMenu,
              .restaurantDrinks, .restaurantPayment, .restaurantPaidTable:
             kind = .restaurant
             name = [.restaurantKitchen, .restaurantKitchenReady].contains(scenario)
@@ -224,7 +225,7 @@ final class COVISimulatorDiagnostics {
             } else if scenario == .restaurantIncident {
                 container.mainContext.insert(shop)
                 restaurantSample = try seedRestaurantIncidentOrder(label: "Table 01")
-            } else if scenario == .restaurantTeam {
+            } else if scenario == .restaurantTeam || scenario == .restaurantTeamPIN {
                 try seedRestaurantTeam()
             } else if scenario.isFloorPlan {
                 try seedRestaurantFloorPlan()
@@ -844,6 +845,10 @@ struct COVISimulatorDiagnosticView: View {
             } else if fixture.scenario == .cashierPIN {
                 DynamicTabView(establishment: fixture.shop, accountID: fixture.owner,
                                role: .cashier, pinManager: fixture.pin, onSwitchShop: {})
+            } else if fixture.scenario == .restaurantTeamPIN {
+                NavigationStack {
+                    TeamPINSettings(shop: fixture.shop, pinManager: fixture.pin)
+                }
             } else if fixture.scenario == .boutiqueArrivals {
                 NavigationStack {
                     BoutiqueArrivals(shop: fixture.shop, actor: fixture.owner, goods: [])

@@ -190,7 +190,7 @@ struct OwnerSettings: View {
 }
 
 @MainActor
-private struct TeamPINSettings: View {
+struct TeamPINSettings: View {
     let shop: Establishment
     let pinManager: PINManager
     @Environment(AppSession.self) private var session
