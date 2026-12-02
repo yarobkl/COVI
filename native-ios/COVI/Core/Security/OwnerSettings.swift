@@ -194,6 +194,7 @@ struct TeamPINSettings: View {
     let shop: Establishment
     let pinManager: PINManager
     @Environment(AppSession.self) private var session
+    @Environment(\.dynamicTypeSize) private var textSize
     @Query private var members: [Membership]
     @Query private var accounts: [Account]
     @State private var operatorID: UUID?
@@ -220,37 +221,103 @@ struct TeamPINSettings: View {
         pin.utf8.allSatisfy { (48...57).contains($0) }
     }
 
+    private var selectedOperatorName: String {
+        guard let operatorID else { return "Choisir" }
+        if operatorID == shop.ownerID { return "Propriétaire" }
+        return name(for: operatorID)
+    }
+
     var body: some View {
         Form {
-            Section("Sécurité de caisse") {
-                Text("Attribuez un code personnel à un membre actif. Le code est conservé dans le stockage sécurisé de cet iPhone.")
+            Section {
+                Text(textSize.isAccessibilitySize
+                     ? "Attribuez un PIN personnel à un membre actif. Il reste dans le stockage sécurisé de cet iPhone."
+                     : "Attribuez un code personnel à un membre actif. Le code est conservé dans le stockage sécurisé de cet iPhone.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Picker("Opérateur", selection: $operatorID) {
-                    Text("Choisir").tag(nil as UUID?)
-                    Text("Propriétaire").tag(Optional(shop.ownerID))
-                    ForEach(selectableMembers) { member in
-                        Text(name(for: member.accountID)).tag(Optional(member.accountID))
-                    }
-                }
-                .accessibilityIdentifier("team-pin-operator")
-                SecureField("Nouveau PIN de caisse", text: $pin)
-                    .keyboardType(.numberPad)
-                    .accessibilityIdentifier("team-pin-value")
+                    .fixedSize(horizontal: false, vertical: true)
+                operatorControl
+                pinControl
                 Button("Attribuer le code") { pendingAssignment = true }
                     .accessibilityIdentifier("team-pin-assign")
                     .disabled(!canAssign)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } header: {
+                Text("Sécurité de caisse")
+                    .font(.subheadline.weight(.semibold))
+                    .textCase(nil)
             }
             if !message.isEmpty {
                 Section { Text(message).foregroundStyle(message == "Code attribué." ? .green : .red) }
             }
         }
-        .navigationTitle("Codes PIN et réglages")
+        .navigationTitle(textSize.isAccessibilitySize ? "Codes PIN" : "Codes PIN et réglages")
         .navigationBarTitleDisplayMode(.inline)
         .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .background(COVITheme.cream)
         .sheet(isPresented: $pendingAssignment) {
             confirmation
+        }
+    }
+
+    @ViewBuilder private var operatorControl: some View {
+        if textSize.isAccessibilitySize {
+            Menu {
+                Button("Choisir") { operatorID = nil }
+                Button("Propriétaire") { operatorID = shop.ownerID }
+                ForEach(selectableMembers) { member in
+                    Button(name(for: member.accountID)) { operatorID = member.accountID }
+                }
+            } label: {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Opérateur")
+                            .font(.subheadline.weight(.semibold))
+                        Text(selectedOperatorName)
+                            .font(.body)
+                            .foregroundStyle(COVITheme.secondaryText)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption.bold())
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(COVITheme.navy)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Opérateur")
+            .accessibilityValue(selectedOperatorName)
+            .accessibilityIdentifier("team-pin-operator")
+        } else {
+            Picker("Opérateur", selection: $operatorID) {
+                Text("Choisir").tag(nil as UUID?)
+                Text("Propriétaire").tag(Optional(shop.ownerID))
+                ForEach(selectableMembers) { member in
+                    Text(name(for: member.accountID)).tag(Optional(member.accountID))
+                }
+            }
+            .accessibilityIdentifier("team-pin-operator")
+        }
+    }
+
+    @ViewBuilder private var pinControl: some View {
+        if textSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("Nouveau PIN de caisse")
+                    .font(.subheadline.weight(.semibold))
+                    .accessibilityHidden(true)
+                SecureField("4 chiffres", text: $pin)
+                    .keyboardType(.numberPad)
+                    .accessibilityLabel("Nouveau PIN de caisse")
+                    .accessibilityIdentifier("team-pin-value")
+            }
+        } else {
+            SecureField("Nouveau PIN de caisse", text: $pin)
+                .keyboardType(.numberPad)
+                .accessibilityIdentifier("team-pin-value")
         }
     }
 
