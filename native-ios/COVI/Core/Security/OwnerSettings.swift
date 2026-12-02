@@ -104,8 +104,12 @@ struct OwnerSettings: View {
                             .tag(Optional(member.accountID))
                     }
                 }
-                SecureField("Nouveau PIN de caisse", text: $cashierPIN).keyboardType(.numberPad)
+                .accessibilityIdentifier("team-pin-operator")
+                SecureField("Nouveau PIN de caisse", text: $cashierPIN)
+                    .keyboardType(.numberPad)
+                    .accessibilityIdentifier("team-pin-value")
                 Button("Attribuer le code") { if let operatorID { command = .enroll(operatorID) } }
+                    .accessibilityIdentifier("team-pin-assign")
                     .disabled(operatorID == nil || cashierPIN.utf8.count != 4 || !cashierPIN.utf8.allSatisfy { (48...57).contains($0) })
             }
             Section("Paramètres") {
@@ -141,6 +145,7 @@ struct OwnerSettings: View {
                         .multilineTextAlignment(.center).foregroundStyle(.secondary)
                     Button("Confirmer") { execute(pending); command = nil }
                         .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("owner-command-confirm")
                     Button("Annuler", role: .cancel) { command = nil }
                 }
                 .padding(24)
@@ -255,6 +260,7 @@ struct RestaurantTeamAccess: View {
                                         memberRow(member)
                                     }
                                     .buttonStyle(.plain)
+                                    .accessibilityIdentifier("restaurant-team-member-\(member.id.uuidString)")
                                 }
                             }
                         }
@@ -269,6 +275,7 @@ struct RestaurantTeamAccess: View {
                                 }
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("restaurant-team-pin-settings")
                         }
                     }
                     .padding(COVITheme.Metrics.screenPadding)
